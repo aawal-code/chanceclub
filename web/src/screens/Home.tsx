@@ -4,6 +4,7 @@ import type { Strings } from '../i18n';
 import { lcw } from '../i18n';
 import { DieLogo, Glyph } from '../components/brand';
 import { Btn, Card, Field } from '../components/ui';
+import { FlickToys, GameCylinder, FlipCard } from '../components/Fun';
 import { soloGames, partyGames } from '../games/meta';
 
 export default function Home({
@@ -59,7 +60,8 @@ export default function Home({
           </div>
         </div>
         <div className="hero-art">
-          <DieLogo size={260} animated />
+          <DieLogo size={200} animated />
+          <FlickToys hint={t.flickHint} />
         </div>
       </section>
 
@@ -85,6 +87,11 @@ export default function Home({
       </details>
 
       <section className="section">
+        <div className="section-title"><h2 className="h1">{t.allGames}</h2></div>
+        <GameCylinder t={t} onGame={onGame} />
+      </section>
+
+      <section className="section">
         <div className="section-title">
           <div className="stack gap-4">
             <h2 className="h1">{t.soloGames}</h2>
@@ -93,12 +100,7 @@ export default function Home({
         </div>
         <div className="game-grid stagger">
           {soloGames.map((game) => (
-            <button key={`solo-${game.id}`} className="game-card" onClick={() => onGame(game.id)}>
-              <span className="badge">{t.solo}</span>
-              <span className="glyph"><Glyph name={game.id} /></span>
-              <span className="name">{t.gameNames[game.id]}</span>
-              <span className="desc">{t.gameDesc[game.id]}</span>
-            </button>
+            <FlipCard key={`solo-${game.id}`} id={game.id} badge={t.solo} t={t} onOpen={() => onGame(game.id)} />
           ))}
         </div>
       </section>
@@ -113,12 +115,7 @@ export default function Home({
         </div>
         <div className="game-grid stagger">
           {partyGames.map((game) => (
-            <button key={`party-${game.id}`} className="game-card" onClick={() => onGame(game.id)}>
-              <span className="badge">{game.modes.includes('solo') ? t.both : t.multiplayer}</span>
-              <span className="glyph"><Glyph name={game.id} /></span>
-              <span className="name">{t.gameNames[game.id]}</span>
-              <span className="desc">{t.gameDesc[game.id]}</span>
-            </button>
+            <FlipCard key={`party-${game.id}`} id={game.id} badge={game.modes.includes('solo') ? t.both : t.multiplayer} t={t} onOpen={() => onGame(game.id)} />
           ))}
         </div>
       </section>

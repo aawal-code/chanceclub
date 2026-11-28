@@ -1023,3 +1023,29 @@ html[data-theme='handheld'] .btn:active { transform: translate(3px, 3px); box-sh
 html[data-theme='handheld'] .h1, html[data-theme='handheld'] .h2, html[data-theme='handheld'] .display, html[data-theme='handheld'] .brand-name { font-weight: 800; letter-spacing: -.03em; }
 html[data-theme='handheld'] .form-error { color: #0f380f; text-decoration: underline; }
 html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
+
+/* ---- landing play: toys, cylinder, flip cards ---- */
+.hero-art { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.toys { position: relative; width: 100%; max-width: 380px; height: 170px; border: var(--bw) dashed var(--line); border-radius: var(--card-r, 16px); touch-action: none; overflow: hidden; }
+.toys-hint { position: absolute; inset: 8px 0 auto; text-align: center; margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); pointer-events: none; }
+.toy { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; user-select: none; will-change: transform; }
+.toy:active { cursor: grabbing; }
+.cyl { display: grid; gap: 12px; }
+.cyl-stage { height: 190px; perspective: 900px; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.cyl-ring { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.cyl-stage:active .cyl-ring { transition: none; }
+.cyl-card { position: absolute; left: 50%; top: 14px; height: 150px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--surface); border: var(--bw) solid var(--line); border-radius: 16px; color: var(--ink); backface-visibility: hidden; cursor: pointer; opacity: .55; }
+.cyl-card[data-front='true'] { opacity: 1; border-color: var(--ink); }
+.cyl-card .name { font-weight: 800; font-size: 14px; text-align: center; padding: 0 8px; }
+.cyl-ctl { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.cyl-label { text-align: center; max-width: 420px; min-height: 2.6em; }
+.flip { position: relative; perspective: 800px; min-height: 150px; }
+.flip-inner { position: relative; width: 100%; height: 100%; min-height: inherit; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.2,1); display: grid; }
+.flip[data-flipped='true'] .flip-inner { transform: rotateY(180deg); }
+.flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; height: 100%; }
+.flip-back { transform: rotateY(180deg); overflow: auto; gap: 8px; }
+.flip-text { font-size: 12.5px; line-height: 1.5; }
+.flip-btn { position: absolute; bottom: 10px; right: 10px; width: 30px; height: 30px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--ink); cursor: pointer; z-index: 2; }
+[dir='rtl'] .flip-btn { right: auto; left: 10px; }
+.btn-link { align-self: flex-start; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0; }
+@media (prefers-reduced-motion: reduce) { .flip-inner, .cyl-ring { transition: none; } }

@@ -198,6 +198,7 @@ const en = {
     yesno: 'Ask the room a question and get a yes or a no.',
     bracket: 'Fill a bracket and pick winners down to a champion.',
   } as Record<string, string>,
+  flickHint: 'Flick them',
   gameHow: {
     wordle: {
       what: 'A word puzzle for the whole room. Everyone gets the same secret five-letter word and six tries at it.',
@@ -483,6 +484,7 @@ const ar: Strings = {
     yesno: 'اسأل الغرفة سؤالاً واحصل على نعم أو لا.',
     bracket: 'املأ الجدول واختر الفائزين حتى البطل.',
   } as Record<string, string>,
+  flickHint: 'اضرب الحاجات دي',
   gameHow: {
     wordle: {
       what: 'لعبة كلمات للغرفة كلها. يحصل الجميع على الكلمة السرية نفسها المكوّنة من خمسة أحرف، ولديهم ست محاولات.',
@@ -761,6 +763,7 @@ const de: Strings = {
     yesno: 'Stell dem Raum eine Frage und bekomm ein Ja oder Nein.',
     bracket: 'Turnierbaum füllen und bis zum Sieger durchklicken.',
   } as Record<string, string>,
+  flickHint: 'Schnipp sie an',
   gameHow: {
     wordle: {
       what: 'Ein Worträtsel für den ganzen Raum. Alle bekommen dasselbe geheime Wort mit fünf Buchstaben und sechs Versuche.',
