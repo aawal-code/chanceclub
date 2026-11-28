@@ -15,13 +15,19 @@ const THEMES: { id: ThemeName; bg: string; surface: string; ink: string }[] = [
   { id: 'candy', bg: '#ffe6f2', surface: '#ff4f9f', ink: '#4a1d5c' },
   { id: 'forest', bg: '#0e1c16', surface: '#e3b04b', ink: '#f3ead2' },
   { id: 'newsprint', bg: '#e9e4d5', surface: '#c0271c', ink: '#141414' },
+  { id: 'amber', bg: '#130b02', surface: '#ffb43a', ink: '#ffb43a' },
+  { id: 'ocean', bg: '#04141a', surface: '#2de2c8', ink: '#e6fbff' },
+  { id: 'sunset', bg: '#1a0b14', surface: '#ff7a45', ink: '#fff1e6' },
+  { id: 'arctic', bg: '#e6f0f7', surface: '#1565c0', ink: '#0b1f33' },
+  { id: 'blueprint', bg: '#0b2a5b', surface: '#ffd23f', ink: '#f2f7ff' },
+  { id: 'handheld', bg: '#8bac0f', surface: '#0f380f', ink: '#0f380f' },
 ];
 
 export default function Settings({ t, locale, setLocale, dialect, setDialect, theme, setTheme }: {
   t: Strings; locale: Locale; setLocale: (l: Locale) => void; dialect: ArDialect; setDialect: (d: ArDialect) => void; theme: ThemeName; setTheme: (t: ThemeName) => void;
 }) {
   const themeLabels: Record<ThemeName, string> = useMemo(
-    () => ({ ink: t.themeInk, paper: t.themePaper, midnight: t.themeMidnight, sand: t.themeSand, neon: t.themeNeon, brutal: t.themeBrutal, terminal: t.themeTerminal, candy: t.themeCandy, forest: t.themeForest, newsprint: t.themeNewsprint }),
+    () => ({ ink: t.themeInk, paper: t.themePaper, midnight: t.themeMidnight, sand: t.themeSand, neon: t.themeNeon, brutal: t.themeBrutal, terminal: t.themeTerminal, candy: t.themeCandy, forest: t.themeForest, newsprint: t.themeNewsprint, amber: t.themeAmber, ocean: t.themeOcean, sunset: t.themeSunset, arctic: t.themeArctic, blueprint: t.themeBlueprint, handheld: t.themeHandheld }),
     [t],
   );
   const [motion, setMotion] = React.useState<Motion>(getMotion());

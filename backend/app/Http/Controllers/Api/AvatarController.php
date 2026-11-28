@@ -9,15 +9,15 @@ use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Profile pictures: ten themed presets anyone can pick (guests keep theirs on the
+ * Profile pictures: sixteen themed presets anyone can pick (guests keep theirs on the
  * device), plus a custom upload that only a signed-in account can store. Bytes live
  * in the database so no file system or bucket has to be provisioned, and every read
  * is immutable-cached per avatar version.
  */
 class AvatarController extends Controller
 {
-    /** Preset ids line up with the ten themes, so each preset is drawn in that palette. */
-    public const PRESETS = ['ink', 'paper', 'midnight', 'sand', 'neon', 'brutal', 'terminal', 'candy', 'forest', 'newsprint'];
+    /** Preset ids line up with the sixteen themes, so each preset is drawn in that palette. */
+    public const PRESETS = ['ink', 'paper', 'midnight', 'sand', 'neon', 'brutal', 'terminal', 'candy', 'forest', 'newsprint', 'amber', 'ocean', 'sunset', 'arctic', 'blueprint', 'handheld'];
 
     /** A 128x128 picture never needs more than this; the client resizes before sending. */
     private const MAX_BYTES = 200_000;

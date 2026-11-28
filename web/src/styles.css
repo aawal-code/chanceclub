@@ -837,7 +837,7 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .avatar-pick:active { transform: scale(.96); }
 .avatar-pick[data-active="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .avatar-pick:disabled { opacity: .6; cursor: default; }
-@media (max-width: 520px) { .avatar-picker { grid-template-columns: repeat(5, 1fr); gap: 8px; } }
+@media (max-width: 520px) { .avatar-picker { grid-template-columns: repeat(4, 1fr); gap: 8px; justify-items: center; } }
 
 .avatar-progress { position: relative; height: 10px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
 .avatar-progress i { position: absolute; inset: 0 auto 0 0; background: var(--accent); transition: width .2s var(--ease); }
@@ -927,3 +927,99 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .nh-btn:active { transform: scale(0.97); }
 .nh-result { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface-3); border: 1px solid var(--line); }
 .nh-result span { font-size: 14px; opacity: 0.85; }
+
+/* ============ six more themes: amber CRT, ocean, sunset, arctic, blueprint, handheld ============ */
+html[data-theme='amber'] {
+  --font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #130b02; --bg-soft: #190f03; --surface: #1e1305; --surface-2: #271908; --surface-3: #32200a;
+  --ink: #ffb43a; --ink-soft: #f0a02a; --muted: #cf9230; --faint: #b07a26; --line: #6a4512; --line-soft: #3f290a;
+  --accent: #ffb43a; --accent-ink: #1a0e00;
+  --shadow: 0 0 0 1px #6a4512, 0 0 30px -14px #ffb43a; --shadow-sm: 0 0 20px -14px #ffb43a;
+  --hit: #ffb43a; --near: #7d5413; --miss: #1e1305;
+  --r-xs: 0px; --r-sm: 2px; --r-md: 2px; --r-lg: 4px; --r-xl: 4px; --btn-r: 2px; --ctl-r: 2px;
+  --glow: radial-gradient(900px 500px at 50% -10%, rgba(255,180,58,.12), transparent 70%); --grid: rgba(255,180,58,.05);
+}
+html[data-theme='amber'] body { font-size: 14px; }
+html[data-theme='amber'] body::before { background-image: repeating-linear-gradient(0deg, rgba(255,180,58,.07) 0 1px, transparent 1px 3px), var(--glow); }
+html[data-theme='amber'] .h1, html[data-theme='amber'] .h2, html[data-theme='amber'] .h3, html[data-theme='amber'] .display, html[data-theme='amber'] .brand-name { text-shadow: 0 0 10px rgba(255,180,58,.5); letter-spacing: -.02em; }
+html[data-theme='amber'] .h1::before { content: '$'; margin-inline-end: .5em; opacity: .7; display: inline-block; direction: ltr; unicode-bidi: isolate; }
+html[data-theme='amber'][dir='rtl'] .h1::before { content: '<'; margin-inline-end: .5em; }
+html[data-theme='amber']:not([lang='de']) .btn { text-transform: lowercase; }
+html[data-theme='amber'] .tile[data-state='hit'] { color: #1a0e00; }
+html[data-theme='amber'] .input { caret-color: #ffb43a; caret-shape: block; }
+
+html[data-theme='ocean'] {
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --bg: #04141a; --bg-soft: #061b23; --surface: #0a232d; --surface-2: #0e2e3a; --surface-3: #143b49;
+  --ink: #e6fbff; --ink-soft: #bfe9f0; --muted: #86bccb; --faint: #5a93a3; --line: #1d6479; --line-soft: #0f3c4b;
+  --accent: #2de2c8; --accent-ink: #03221e;
+  --shadow: 0 26px 60px -30px rgba(0,10,20,.95), 0 0 0 1px #17566a; --shadow-sm: 0 12px 30px -20px rgba(0,10,20,.9);
+  --hit: #2de2c8; --near: #c98f1f; --miss: #0e2e3a;
+  --r-xs: 8px; --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px;
+  --glow: radial-gradient(1000px 520px at 50% -12%, rgba(45,226,200,.20), transparent 70%), radial-gradient(800px 500px at 100% 100%, rgba(30,120,220,.16), transparent 70%); --grid: rgba(45,226,200,.06);
+}
+html[data-theme='ocean'] body::before { background-image: repeating-linear-gradient(115deg, var(--grid) 0 2px, transparent 2px 26px), var(--glow); }
+html[data-theme='ocean'] .tile[data-state='hit'], html[data-theme='ocean'] .tile[data-state='near'] { color: #031a17; }
+html[data-theme='ocean'] .eyebrow { color: var(--accent); }
+
+html[data-theme='sunset'] {
+  --font: 'Fredoka', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --bg: #1a0b14; --bg-soft: #200f1a; --surface: #2a1220; --surface-2: #361829; --surface-3: #45203a;
+  --ink: #fff1e6; --ink-soft: #ffd9c2; --muted: #e0aab0; --faint: #b0768a; --line: #7a3358; --line-soft: #4a1d36;
+  --accent: #ff7a45; --accent-ink: #240a05;
+  --shadow: 0 26px 60px -30px rgba(0,0,0,.9); --shadow-sm: 0 12px 30px -20px rgba(0,0,0,.9);
+  --hit: #3bbf84; --near: #f2b134; --miss: #361829;
+  --r-xs: 12px; --r-sm: 16px; --r-md: 22px; --r-lg: 30px; --r-xl: 40px;
+  --glow: radial-gradient(1000px 520px at 50% -10%, rgba(255,122,69,.28), transparent 70%), radial-gradient(900px 520px at 0% 100%, rgba(235,60,140,.22), transparent 70%); --grid: rgba(255,122,69,.05);
+}
+html[data-theme='sunset'] body::before { background-image: var(--glow); }
+html[data-theme='sunset'] .btn:not([data-variant]) { --btn-bg: linear-gradient(135deg, #ff7a45, #ff4f8b); --btn-fg: #240a05; }
+html[data-theme='sunset'] .tile[data-state='hit'], html[data-theme='sunset'] .tile[data-state='near'] { color: #1a0b14; }
+html[data-theme='sunset'] .h1, html[data-theme='sunset'] .h2, html[data-theme='sunset'] .display, html[data-theme='sunset'] .brand-name { font-weight: 600; letter-spacing: -.01em; }
+
+html[data-theme='arctic'] {
+  --font: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --bg: #e6f0f7; --bg-soft: #dce9f2; --surface: #ffffff; --surface-2: #f2f8fc; --surface-3: #e1edf6;
+  --ink: #0b1f33; --ink-soft: #1f3a56; --muted: #46617c; --faint: #4d687e; --line: #b4cbdd; --line-soft: #d2e1ec;
+  --accent: #1565c0; --accent-ink: #ffffff;
+  --shadow: 0 24px 60px -34px rgba(20,70,120,.45); --shadow-sm: 0 12px 30px -22px rgba(20,70,120,.4);
+  --hit: #1d7f55; --near: #96660a; --miss: #d2e1ec;
+  --glow: radial-gradient(1100px 520px at 50% -12%, rgba(21,101,192,.14), transparent 70%); --grid: rgba(21,101,192,.07);
+}
+html[data-theme='arctic'] body::before { background-image: radial-gradient(rgba(21,101,192,.12) 1.2px, transparent 1.6px), var(--glow); background-size: 28px 28px, auto; }
+html[data-theme='arctic'] .form-error { color: #b3261e; }
+html[data-theme='arctic'] .eyebrow { color: var(--accent); }
+
+html[data-theme='blueprint'] {
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #0b2a5b; --bg-soft: #0d3169; --surface: #103673; --surface-2: #15407f; --surface-3: #1b4b92;
+  --ink: #f2f7ff; --ink-soft: #d3e2fb; --muted: #a9c4ec; --faint: #84a6dc; --line: #5b8bd0; --line-soft: #33609f;
+  --accent: #ffd23f; --accent-ink: #1a1400;
+  --shadow: 0 0 0 1px #5b8bd0; --shadow-sm: 0 0 0 1px #33609f;
+  --hit: #ffd23f; --near: #2f66b8; --miss: #103673;
+  --r-xs: 0px; --r-sm: 2px; --r-md: 2px; --r-lg: 3px; --r-xl: 4px; --btn-r: 2px; --ctl-r: 2px; --bw: 1px;
+  --glow: none; --grid: rgba(255,255,255,.09);
+}
+html[data-theme='blueprint'] body::before { background-image: repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 32px); }
+html[data-theme='blueprint'] .card, html[data-theme='blueprint'] .game-card { border-style: dashed; }
+html[data-theme='blueprint'] .tile[data-state='hit'] { color: #1a1400; }
+html[data-theme='blueprint'] .eyebrow { color: var(--accent); }
+
+html[data-theme='handheld'] {
+  --font: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #9bbc0f; --bg-soft: #8bac0f; --surface: #a6c71a; --surface-2: #8bac0f; --surface-3: #8bac0f;
+  --ink: #0f380f; --ink-soft: #0f380f; --muted: #134010; --faint: #1a4a12; --line: #306230; --line-soft: #5f8a1a;
+  --accent: #0f380f; --accent-ink: #9bbc0f;
+  --shadow: 4px 4px 0 #306230; --shadow-sm: 3px 3px 0 #306230;
+  --hit: #0f380f; --near: #306230; --miss: #8bac0f;
+  --r-xs: 0px; --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-xl: 0px; --btn-r: 0px; --ctl-r: 0px; --bw: 2px;
+  --glow: none; --grid: rgba(15,56,15,.10);
+}
+html[data-theme='handheld'] body { font-size: 14px; }
+html[data-theme='handheld'] body::before { background-image: repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 4px); }
+html[data-theme='handheld'] .card, html[data-theme='handheld'] .game-card { border: 2px solid #0f380f; }
+html[data-theme='handheld'] .btn { box-shadow: 3px 3px 0 #306230; }
+html[data-theme='handheld'] .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #306230; }
+html[data-theme='handheld'] .h1, html[data-theme='handheld'] .h2, html[data-theme='handheld'] .display, html[data-theme='handheld'] .brand-name { font-weight: 800; letter-spacing: -.03em; }
+html[data-theme='handheld'] .form-error { color: #0f380f; text-decoration: underline; }
+html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }

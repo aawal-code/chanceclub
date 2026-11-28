@@ -36,8 +36,8 @@ export type Route =
 
 export type Identity = { kind: 'user' | 'guest'; name: string } | null;
 
-export type ThemeName = 'ink' | 'paper' | 'midnight' | 'sand' | 'neon' | 'brutal' | 'terminal' | 'candy' | 'forest' | 'newsprint';
-const THEME_ORDER: ThemeName[] = ['ink', 'paper', 'midnight', 'sand', 'neon', 'brutal', 'terminal', 'candy', 'forest', 'newsprint'];
+export type ThemeName = 'ink' | 'paper' | 'midnight' | 'sand' | 'neon' | 'brutal' | 'terminal' | 'candy' | 'forest' | 'newsprint' | 'amber' | 'ocean' | 'sunset' | 'arctic' | 'blueprint' | 'handheld';
+const THEME_ORDER: ThemeName[] = ['ink', 'paper', 'midnight', 'sand', 'neon', 'brutal', 'terminal', 'candy', 'forest', 'newsprint', 'amber', 'ocean', 'sunset', 'arctic', 'blueprint', 'handheld'];
 const THEME_KEY = 'cc.theme';
 
 function normalizeTheme(value: string | null): ThemeName {

@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { assetUrl, type AvatarInfo } from '../api';
 
 /**
- * Profile pictures. Ten presets, one per theme, drawn with the page's own palette so a
+ * Profile pictures. Sixteen presets, one per theme, drawn with the page's own palette so a
  * face always belongs to the room it is in. A signed-in player can replace theirs with a
  * custom picture; if that picture ever fails to load we fall back to their preset rather
  * than showing a broken image.
  */
 
-export const AVATAR_PRESETS = ['ink', 'paper', 'midnight', 'sand', 'neon', 'brutal', 'terminal', 'candy', 'forest', 'newsprint'] as const;
+export const AVATAR_PRESETS = ['ink', 'paper', 'midnight', 'sand', 'neon', 'brutal', 'terminal', 'candy', 'forest', 'newsprint', 'amber', 'ocean', 'sunset', 'arctic', 'blueprint', 'handheld'] as const;
 export type AvatarPreset = (typeof AVATAR_PRESETS)[number];
 
 /** A stable preset for someone who never picked one, so two guests don't look identical. */
