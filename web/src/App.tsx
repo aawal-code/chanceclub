@@ -264,7 +264,10 @@ export default function App() {
     const code = activeParty.code;
     let cancelled = false;
     let ticks = 0;
+    let hiddenSkips = 0;
     const tick = async () => {
+      // A tab nobody is looking at polls a fifth as often.
+      if (document.hidden && hiddenSkips++ % 5 !== 0) return;
       try {
         const startedAt = performance.now();
         const result = await api.party(code);

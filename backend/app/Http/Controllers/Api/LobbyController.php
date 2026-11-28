@@ -124,8 +124,7 @@ class LobbyController extends Controller
             \App\Support\PartyGames::tick($party, DB::table('party_players')->where('party_id', $party->id)->get());
             $party = DB::table('parties')->find($party->id) ?? $party;
         }
-        $this->maintain((int) $party->id);
-        $party = DB::table('parties')->find($party->id) ?? $party;
+        if ($this->maintain((int) $party->id)) $party = DB::table('parties')->find($party->id) ?? $party;
         return response()->json(['data' => $this->partyView($party, $identity)]);
     }
 
@@ -520,17 +519,17 @@ class LobbyController extends Controller
      * hands the host role to someone who is here when the host has vanished, finishes a round that is
      * only waiting on dropped players, and runs the countdown into the next round.
      */
-    private function maintain(int $partyId): void
+    private function maintain(int $partyId): bool
     {
         $party = DB::table('parties')->find($partyId);
-        if (!$party) return;
+        if (!$party) return false;
         $hostRow = $party->host_player_id ? DB::table('party_players')->find($party->host_player_id) : null;
         $hostGone = !$hostRow || \App\Support\History::age($hostRow->last_seen_at) >= 30;
         $round = $party->status === 'playing' ? DB::table('party_rounds')->where('party_id', $partyId)->orderByDesc('round_number')->first() : null;
         $needsSettle = $round && $round->status === 'active' && in_array($round->game, ['trivia', 'wyr', 'likely', 'neverhave'], true);
         $needsAuto = $round && $round->status === 'complete' && isset(self::AUTO_NEXT[$round->game]);
         $stale = $party->auto_next_at !== null && !$needsAuto;
-        if (!$hostGone && !$needsSettle && !$needsAuto && !$stale) return;
+        if (!$hostGone && !$needsSettle && !$needsAuto && !$stale) return false;
         $advance = false;
         DB::transaction(function () use ($partyId, &$advance) {
             $locked = DB::table('parties')->where('id', $partyId)->lockForUpdate()->first();
@@ -566,6 +565,7 @@ class LobbyController extends Controller
         if ($advance) {
             try { $this->advanceParty($partyId); } catch (HttpException $e) { /* the host got there first */ }
         }
+        return true;
     }
 
     private function identity(Request $request): array

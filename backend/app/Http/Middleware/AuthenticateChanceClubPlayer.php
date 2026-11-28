@@ -23,7 +23,7 @@ class AuthenticateChanceClubPlayer
         if ($token) {
             $user = User::find($token->user_id);
             if (!$user) return response()->json(['message' => 'Unauthenticated.'], 401);
-            DB::table('api_tokens')->where('id', $token->id)->update(['last_used_at' => now(), 'updated_at' => now()]);
+            if (!$token->last_used_at || \App\Support\History::age($token->last_used_at) >= 300) DB::table('api_tokens')->where('id', $token->id)->update(['last_used_at' => now(), 'updated_at' => now()]);
             $request->attributes->set('cc.user', $user);
             $request->attributes->set('cc.identity', ['kind' => 'user', 'id' => (int) $user->id, 'name' => $user->name]);
             return $next($request);
