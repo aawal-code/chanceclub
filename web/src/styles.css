@@ -1075,3 +1075,9 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .picker-slot[data-spinning='true'] { border-color: var(--ink); }
 .picker-slot[data-spinning='true'] .name { filter: blur(.6px); }
 .hero-art::after { display: none !important; }
+
+/* ---------- bug hunters wall ---------- */
+.footer-link { color: var(--muted); font-size: 12px; text-decoration: none; letter-spacing: .02em; }
+.footer-link:hover { color: var(--ink); text-decoration: underline; }
+.bug-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.bug-list li { padding: 7px 14px; border: var(--bw) solid var(--line); border-radius: 999px; background: var(--surface-2); font-weight: 700; font-size: 14px; }

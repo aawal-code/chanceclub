@@ -164,6 +164,7 @@ export default function Home({
 
       <footer className="home-footer">
         <p className="caption home-tagline">CHANCECLUB · PLAY MORE, SCROLL LESS</p>
+        <a className="footer-link" href="#/bugs">{t.bugsLink}</a>
         <a className="credit" href="https://aawal-code.github.io/" target="_blank" rel="noopener noreferrer">
           <span className="credit-dot" aria-hidden="true" />
           <span className="credit-text">

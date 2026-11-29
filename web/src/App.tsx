@@ -18,6 +18,7 @@ const SoloChance = React.lazy(() => import('./games/SoloChance'));
 const SoloBracket = React.lazy(() => import('./games/SoloBracket'));
 import { gameById } from './games/meta';
 import Stats from './screens/Stats';
+import Bugs from './screens/Bugs';
 import { applyMotion, getMotion } from './motion';
 import Settings from './screens/Settings';
 
@@ -28,6 +29,7 @@ export type Route =
   | { name: 'games' }
   | { name: 'teams' }
   | { name: 'stats' }
+  | { name: 'bugs' }
   | { name: 'settings' }
   | { name: 'profile' }
   | { name: 'wordle' }
@@ -62,6 +64,7 @@ function parseHash(): Route {
   if (head === 'games') return { name: 'games' };
   if (head === 'teams') return { name: 'teams' };
   if (head === 'stats') return { name: 'stats' };
+  if (head === 'bugs') return { name: 'bugs' };
   if (head === 'settings') return { name: 'settings' };
   if (head === 'profile') return { name: 'profile' };
   if (head === 'wordle') return { name: 'wordle' };
@@ -559,6 +562,8 @@ export default function App() {
         return <Games t={t} onOpen={(id) => go({ name: 'detail', id })} onParty={() => go({ name: 'party' })} />;
       case 'settings':
         return <Settings t={t} locale={locale} setLocale={setLocale} dialect={dialect} setDialect={setDialect} theme={theme} setTheme={setTheme} />;
+      case 'bugs':
+        return <Bugs t={t} />;
       case 'stats':
         return <Stats t={t} partyCode={activeParty?.code ?? null} hasIdentity={!!identity} />;
       case 'teams':
