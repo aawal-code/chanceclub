@@ -60,7 +60,7 @@ export default function Home({
           </div>
         </div>
         <div className="hero-art">
-          <Die3D size={190} hint={t.dieHint} />
+          <Die3D size={150} hint={t.dieHint} />
         </div>
       </section>
 

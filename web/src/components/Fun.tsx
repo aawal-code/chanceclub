@@ -38,7 +38,7 @@ export function Die3D({ size = 190, hint }: { size?: number; hint: string }) {
   }, [reduced]);
   const h = size / 2;
   return (
-    <div className="die3d-wrap" style={{ width: size }}>
+    <div className="die3d-wrap" style={{ width: size * 1.75, height: size * 1.75 }}>
       <div className="die3d" style={{ width: size, height: size, transform: `translateY(${-lift}px)` }}
         role="button" tabIndex={0} aria-label={hint}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const s = st.current; s.vx = 700; s.vy = 900; s.roll = 0.9; } }}
@@ -55,8 +55,6 @@ export function Die3D({ size = 190, hint }: { size?: number; hint: string }) {
           ))}
         </div>
       </div>
-      <div className="die3d-shadow" style={{ opacity: 1 - lift / 90, transform: `scale(${1 - lift / 160})` }} />
-      <p className="die3d-hint">{hint}</p>
     </div>
   );
 }
