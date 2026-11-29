@@ -19,9 +19,11 @@
 
 18 games, up to 20 players per room, no account needed. English, Egyptian Arabic (RTL) and German. 16 themes. Every icon is SVG.
 
-| | |
-|---|---|
-| <img src="docs/games.png" alt="3D game carousel and random picker"> | <img src="docs/mobile.png" alt="Phone layout" width="260"> |
+<p align="center">
+  <img src="docs/games.png" alt="3D game carousel and random picker" width="540">
+  &nbsp;
+  <img src="docs/mobile.png" alt="Phone layout" width="190">
+</p>
 
 ## Games
 
