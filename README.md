@@ -61,24 +61,9 @@
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    B["Browser<br/>Vite + React<br/>GitHub Pages"]
-    subgraph R["Render free web service (Docker)"]
-        G["Node gateway<br/>public port"]
-        A["Apache + PHP 8.4<br/>Laravel 13 JSON API"]
-        W["Draw and Guess rooms<br/>in memory"]
-        G -- "reverse proxy :8080" --> A
-        G --- W
-    end
-    N[("Postgres<br/>Neon free")]
-    K["GitHub Actions<br/>keepalive, 10 min"]
-    B -- "HTTPS + bearer token, polling" --> G
-    B -. "WebSocket /ws" .-> G
-    A -- "PDO pgsql" --> N
-    W -- "signed score post" --> A
-    K -- "GET /api/v1/up" --> G
-```
+<p align="center">
+  <img src="docs/v3-architecture.png" alt="Architecture diagram" width="900">
+</p>
 
 - **Web** (`web/`): Vite 7, React 19, TypeScript, hash routing. No UI library. Deployed to the `gh-pages` branch under `/chanceclub/`. The only runtime dependency besides React is `qrcode-generator` for invite QR codes.
 - **API** (`backend/`): Laravel. Players are accounts or guests. Both use bearer tokens, stored only as SHA-256 hashes. Guest tokens last 60 days. Rate limits: 240 requests a minute per token, 30 a minute on auth routes.
