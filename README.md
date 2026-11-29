@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="ChanceClub" width="100%">
+<img src="docs/v2-banner.png" alt="ChanceClub" width="100%">
 
 <br>
 
@@ -26,12 +26,12 @@
 </table>
 
 <p align="center">
-  <img src="docs/hero.png" alt="Landing page" width="900">
+  <img src="docs/v2-hero.png" alt="Landing page" width="900">
 </p>
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Rooms, no accounts** | Open a lobby, share a six-letter code or QR, play as a guest. Sign up later and the guest history moves to the account. |
 | **Server-side fairness** | Outcomes, turn order and private answers stay on the server. Wordle word lists never ship to the client. |
@@ -40,7 +40,7 @@
 | **Three languages** | English, Egyptian Arabic (full RTL) and German. All icons are SVG. |
 
 <p align="center">
-  <img src="docs/games.png" alt="Game carousel and random picker" width="900">
+  <img src="docs/v2-games.png" alt="Game carousel and random picker" width="900">
 </p>
 
 ### Games
@@ -50,13 +50,13 @@
 | Wordle, Dice, Coin flip, Wheel, Number, Yes/No, Bracket | Draw and Guess, Trivia, Would You Rather, Most Likely, Categories, Charades, Who Am I, Imposter, Word Bomb, Two Truths and a Lie, Never Have I Ever |
 
 <p align="center">
-  <img src="docs/catalog.png" alt="Game catalog" width="900">
+  <img src="docs/v2-catalog.png" alt="Game catalog" width="900">
 </p>
 
 ### On a phone
 
 <p align="center">
-  <img src="docs/mobile.png" alt="Phone layout" height="620">
+  <img src="docs/v2-mobile.png" alt="Phone layout" height="620">
 </p>
 
 ## Architecture
