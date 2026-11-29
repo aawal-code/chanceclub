@@ -1,3 +1,4 @@
+import { Trophy } from '../components/Trophy';
 import React, { useState } from 'react';
 import type { Party } from '../api';
 import type { Strings } from '../i18n';
@@ -161,6 +162,15 @@ export default function Home({
           </div>
         </section>
       )}
+
+      <a className="wall-card" href="#/bugs">
+        <Trophy size={34} />
+        <span className="wall-card-text">
+          <span className="wall-card-title">{t.bugsWall}</span>
+          <span className="wall-card-sub">{t.bugsHomeSub}</span>
+        </span>
+        <Glyph name="arrow" size={16} />
+      </a>
 
       <footer className="home-footer">
         <p className="caption home-tagline">CHANCECLUB · PLAY MORE, SCROLL LESS</p>

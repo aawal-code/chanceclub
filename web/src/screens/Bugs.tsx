@@ -1,26 +1,36 @@
 import type { Strings } from '../i18n';
-import { Card } from '../components/ui';
+import { Trophy } from '../components/Trophy';
 import { bugHunters } from '../data/bugHunters';
 
+const SLOTS = 8;
+
 export default function Bugs({ t }: { t: Strings }) {
+  const empty = Math.max(SLOTS - bugHunters.length, 3);
   return (
-    <div className="stage fade-up stack gap-16">
-      <div className="stack gap-6">
-        <p className="eyebrow">{t.bugsTitle}</p>
-        <h1 className="h1">{t.bugsTitle}</h1>
-        <p className="caption">{t.bugsIntro}</p>
-      </div>
-      <Card>
-        {bugHunters.length === 0 ? (
-          <p className="caption">{t.bugsEmpty}</p>
-        ) : (
-          <ul className="bug-list">
-            {bugHunters.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-        )}
-      </Card>
+    <div className="stage fade-up stack gap-16 wall">
+      <section className="wall-hero">
+        <Trophy size={72} />
+        <p className="eyebrow wall-eyebrow">{t.bugsTitle}</p>
+        <h1 className="wall-title">{t.bugsWall}</h1>
+        <p className="wall-perk">{t.bugsPerk}</p>
+        <p className="caption wall-intro">{t.bugsIntro}</p>
+        <a className="wall-cta" href="https://www.instagram.com/chanceclub.game/" target="_blank" rel="noopener noreferrer">{t.bugsCta}</a>
+      </section>
+
+      <ol className="wall-steps">
+        {[t.bugsStep1, t.bugsStep2, t.bugsStep3].map((s, i) => (
+          <li key={i}><span className="wall-step-n">{i + 1}</span><span>{s}</span></li>
+        ))}
+      </ol>
+
+      <ul className="wall-slots">
+        {bugHunters.map((name) => (
+          <li key={name} className="wall-slot filled"><Trophy size={18} /><span>{name}</span></li>
+        ))}
+        {Array.from({ length: empty }).map((_, i) => (
+          <li key={'e' + i} className="wall-slot"><span>{t.bugsSlot}</span></li>
+        ))}
+      </ul>
     </div>
   );
 }
