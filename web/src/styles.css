@@ -1116,3 +1116,11 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 }
 .kick-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.6); }
 .kick-card { width: min(420px, 100%); padding: 22px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+
+.status-line { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); font-size: 14px; font-weight: 700; }
+.avatar-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-pick { border: 2px solid transparent; background: none; border-radius: 50%; padding: 2px; cursor: pointer; }
+.avatar-pick[data-selected="true"] { border-color: var(--ink); }
+.more-options { border: 1px solid var(--line, rgba(128,128,128,.25)); border-radius: 16px; padding: 14px 18px; }
+.more-options > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--muted); }
+.own-words { border-top: 1px solid var(--line, rgba(128,128,128,.25)); padding-top: 14px; }

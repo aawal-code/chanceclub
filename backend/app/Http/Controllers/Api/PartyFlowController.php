@@ -134,7 +134,7 @@ class PartyFlowController extends Controller
     {
         $party = $this->party($code);
         $this->requireHost($party, $this->identity($request));
-        return response()->json(['data' => $this->promptsView($party)]);
+        return response()->json(['data' => $this->promptsView($party, $who ?? $this->identity($request))]);
     }
 
     /** Add prompts in bulk, one per line. Line shapes are fixed per game, see parse(). */
@@ -142,7 +142,8 @@ class PartyFlowController extends Controller
     {
         $data = $request->validate(['game' => ['required', 'string', 'in:'.implode(',', Content::CUSTOM_GAMES)], 'lines' => ['required', 'array', 'min:1', 'max:200'], 'lines.*' => ['nullable', 'string', 'max:400']]);
         $party = $this->party($code);
-        $this->requireHost($party, $this->identity($request));
+        $who = $this->identity($request);
+        $this->requireHost($party, $who);
         $have = DB::table('party_prompts')->where('party_id', $party->id)->where('game', $data['game'])->count();
         $rows = [];
         $skipped = 0;
@@ -152,16 +153,62 @@ class PartyFlowController extends Controller
             if ($have + count($rows) >= 300) { $skipped++; continue; }
             $rows[] = ['party_id' => $party->id, 'game' => $data['game'], 'prompt' => $parsed[0], 'answer' => $parsed[1], 'created_at' => now(), 'updated_at' => now()];
         }
-        if ($rows) DB::table('party_prompts')->insert($rows);
-        return response()->json(['data' => $this->promptsView($party), 'added' => count($rows), 'skipped' => $skipped]);
+        if ($rows) {
+            DB::table('party_prompts')->insert($rows);
+            $this->saveForOwner($who, $data['game'], $rows);
+        }
+        return response()->json(['data' => $this->promptsView($party, $who), 'added' => count($rows), 'skipped' => $skipped]);
     }
 
     public function removePrompt(Request $request, string $code, int $id): JsonResponse
     {
         $party = $this->party($code);
-        $this->requireHost($party, $this->identity($request));
+        $who = $this->identity($request);
+        $this->requireHost($party, $who);
+        $row = DB::table('party_prompts')->where('party_id', $party->id)->where('id', $id)->first();
+        if ($row) {
+            DB::table('saved_prompts')->where('owner_kind', $who['kind'])->where('owner_id', (string) $who['id'])->where('game', $row->game)->where('prompt', $row->prompt)->delete();
+        }
         DB::table('party_prompts')->where('party_id', $party->id)->where('id', $id)->delete();
-        return response()->json(['data' => $this->promptsView($party)]);
+        return response()->json(['data' => $this->promptsView($party, $who ?? $this->identity($request))]);
+    }
+
+    /** Public: who is hosting? Lets an invite link say "Join Sam's party" before the guest has a name. */
+    public function peek(string $code): JsonResponse
+    {
+        $party = DB::table('parties')->where('invite_code', strtoupper($code))->first();
+        if (!$party) return response()->json(['message' => 'Party not found.'], 404);
+        $host = $party->host_player_id ? DB::table('party_players')->where('id', $party->host_player_id)->value('display_name') : null;
+        return response()->json(['data' => ['name' => $party->name, 'host' => $host, 'status' => $party->status]]);
+    }
+
+    /** Copy this host's saved words for one game into the party. */
+    public function loadSaved(Request $request, string $code): JsonResponse
+    {
+        $data = $request->validate(['game' => ['required', 'string', 'in:'.implode(',', Content::CUSTOM_GAMES)]]);
+        $party = $this->party($code);
+        $who = $this->identity($request);
+        $this->requireHost($party, $who);
+        $have = DB::table('party_prompts')->where('party_id', $party->id)->where('game', $data['game'])->pluck('prompt')->all();
+        $rows = [];
+        foreach (DB::table('saved_prompts')->where('owner_kind', $who['kind'])->where('owner_id', (string) $who['id'])->where('game', $data['game'])->orderBy('id')->limit(300)->get() as $r) {
+            if (in_array($r->prompt, $have, true)) continue;
+            $rows[] = ['party_id' => $party->id, 'game' => $data['game'], 'prompt' => $r->prompt, 'answer' => $r->answer, 'created_at' => now(), 'updated_at' => now()];
+        }
+        if ($rows) DB::table('party_prompts')->insert($rows);
+        return response()->json(['data' => $this->promptsView($party, $who), 'added' => count($rows)]);
+    }
+
+    private function saveForOwner(array $who, string $game, array $rows): void
+    {
+        $have = DB::table('saved_prompts')->where('owner_kind', $who['kind'])->where('owner_id', (string) $who['id'])->where('game', $game)->pluck('prompt')->all();
+        $new = [];
+        foreach ($rows as $r) {
+            if (in_array($r['prompt'], $have, true)) continue;
+            $have[] = $r['prompt'];
+            $new[] = ['owner_kind' => $who['kind'], 'owner_id' => (string) $who['id'], 'game' => $game, 'prompt' => $r['prompt'], 'answer' => $r['answer'], 'created_at' => now(), 'updated_at' => now()];
+        }
+        if ($new) DB::table('saved_prompts')->insert($new);
     }
 
     public function promptMode(Request $request, string $code): JsonResponse
@@ -170,12 +217,17 @@ class PartyFlowController extends Controller
         $party = $this->party($code);
         $this->requireHost($party, $this->identity($request));
         DB::table('parties')->where('id', $party->id)->update(['content_mode' => $data['mode'], 'updated_at' => now()]);
-        return response()->json(['data' => $this->promptsView(DB::table('parties')->find($party->id))]);
+        return response()->json(['data' => $this->promptsView(DB::table('parties')->find($party->id), $this->identity($request))]);
     }
 
-    private function promptsView(object $party): array
+    private function promptsView(object $party, ?array $who = null): array
     {
+        $saved = [];
+        if ($who) {
+            foreach (DB::table('saved_prompts')->where('owner_kind', $who['kind'])->where('owner_id', (string) $who['id'])->selectRaw('game, count(*) as c')->groupBy('game')->get() as $r) $saved[$r->game] = (int) $r->c;
+        }
         return [
+            'saved' => (object) $saved,
             'mode' => $party->content_mode ?: 'builtin',
             'items' => DB::table('party_prompts')->where('party_id', $party->id)->orderBy('id')->get()->map(fn ($r) => ['id' => (string) $r->id, 'game' => $r->game, 'prompt' => $r->prompt, 'answer' => $r->answer])->values()->all(),
         ];

@@ -73,7 +73,7 @@ export type JoinRequest = { id: string; name: string; claim_player_id: string | 
 export type MyRequest = { id: string; status: 'pending' | 'approved' | 'denied'; claim_player_id: string | null } | null;
 export type Seat = { id: string; name: string; score: number };
 export type CustomPrompt = { id: string; game: string; prompt: string; answer: string | null };
-export type CustomPrompts = { mode: 'builtin' | 'mix' | 'only'; items: CustomPrompt[] };
+export type CustomPrompts = { mode: 'builtin' | 'mix' | 'only'; items: CustomPrompt[]; saved?: Record<string, number> };
 export type JoinResult = { data?: Party; requested?: boolean; request?: MyRequest; message?: string };
 
 export type Tournament = { id: string; status: 'active' | 'done'; total: number; index: number; lineup: string[]; next: string | null; standings: { player_key: string; name: string; points: number; wins: number }[] };
@@ -341,6 +341,8 @@ export const api = {
   prompts: (code: string) => request<{ data: CustomPrompts }>(`/parties/${encodeURIComponent(code)}/prompts`),
   addPrompts: (code: string, game: string, lines: string[]) => request<{ data: CustomPrompts; added: number; skipped: number }>(`/parties/${encodeURIComponent(code)}/prompts`, 'POST', { game, lines }),
   removePrompt: (code: string, id: string) => request<{ data: CustomPrompts }>(`/parties/${encodeURIComponent(code)}/prompts/${id}`, 'DELETE'),
+  loadSavedPrompts: (code: string, game: string) => request<{ data: CustomPrompts; added: number }>(`/parties/${encodeURIComponent(code)}/prompts/load-saved`, 'POST', { game }),
+  peekParty: (code: string) => request<{ data: { name: string; host: string | null; status: string } }>(`/parties/${encodeURIComponent(code)}/peek`),
   promptMode: (code: string, mode: string) => request<{ data: CustomPrompts }>(`/parties/${encodeURIComponent(code)}/prompt-mode`, 'POST', { mode }),
   teams: () => request<{ data: Team[] }>('/teams'),
   createTeam: (name: string) => request<{ data: Team }>('/teams', 'POST', { name }),

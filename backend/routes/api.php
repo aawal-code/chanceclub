@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/login', [ChanceClubController::class, 'login']);
         Route::post('/auth/refresh', [ChanceClubController::class, 'refresh']);
         Route::post('/guest', [GuestIdentityController::class, 'create']);
+        Route::get('/parties/{code}/peek', [PartyFlowController::class, 'peek']);
     });
 
     // Session + teams answer for guests too: no screen may require an account.
@@ -74,6 +75,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/parties/{code}/prompts', [PartyFlowController::class, 'prompts']);
         Route::post('/parties/{code}/prompts', [PartyFlowController::class, 'addPrompts']);
         Route::delete('/parties/{code}/prompts/{id}', [PartyFlowController::class, 'removePrompt'])->whereNumber('id');
+        Route::post('/parties/{code}/prompts/load-saved', [PartyFlowController::class, 'loadSaved']);
         Route::post('/parties/{code}/prompt-mode', [PartyFlowController::class, 'promptMode']);
         Route::post('/parties/{code}/finish', [LobbyController::class, 'finish']);
         Route::post('/wordle/solo', [WordleController::class, 'start']);

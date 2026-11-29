@@ -88,18 +88,20 @@ export function WaitingRoom({
 const OWN_GAMES = ['trivia', 'wyr', 'likely', 'categories', 'whoami', 'charades', 'imposter'];
 
 /** Host only: add your own questions and choose whether the party plays them, mixed in, or alone. */
-export function OwnPrompts({ t, party }: { t: Strings; party: Party }) {
+export const OWN_GAMES_LIST = OWN_GAMES;
+
+/** The host's own words for the game that is picked right now. Saved per user, so they come back next party. */
+export function GameWords({ t, party, game }: { t: Strings; party: Party; game: string }) {
   const toast = useToast();
   const code = party.code;
-  const [open, setOpen] = useState(false);
-  const [game, setGame] = useState('trivia');
   const [text, setText] = useState('');
   const [data, setData] = useState<CustomPrompts | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => { api.prompts(code).then((r) => setData(r.data)).catch(() => { /* ignore */ }); }, [code]);
-  useEffect(() => { if (open && !data) load(); }, [open, data, load]);
-  const total = Object.values(party.custom_counts || {}).reduce((a, b) => a + b, 0);
+  useEffect(() => { load(); }, [load]);
   const format = game === 'trivia' ? t.ownFmtTrivia : game === 'wyr' ? t.ownFmtPair : game === 'imposter' ? t.ownFmtWord : t.ownFmtOne;
+  const mine = (data?.items || []).filter((i) => i.game === game);
+  const savedN = data?.saved?.[game] || 0;
   const add = async () => {
     const lines = text.split('\n').map((x) => x.trim()).filter(Boolean);
     if (!lines.length) return;
@@ -112,43 +114,39 @@ export function OwnPrompts({ t, party }: { t: Strings; party: Party }) {
     } catch (error: any) { toast(friendlyError(error, t)); }
     finally { setBusy(false); }
   };
-  const mine = (data?.items || []).filter((i) => i.game === game);
+  const useSaved = async () => {
+    setBusy(true);
+    try { const r = await api.loadSavedPrompts(code, game); setData(r.data); }
+    catch (error: any) { toast(friendlyError(error, t)); }
+    finally { setBusy(false); }
+  };
   return (
-    <Card pad="lg" className="stack gap-12">
-      <button className="row between center own-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <h2 className="h2">{t.ownTitle}{total ? ` · ${total}` : ''}</h2>
-        <span className="caption">{open ? '−' : '+'}</span>
-      </button>
-      {open && (
-        <div className="stack gap-12">
-          <p className="caption">{t.ownLead}</p>
-          <label className="field">
-            <span>{t.ownGame}</span>
-            <select className="input" value={game} onChange={(e) => setGame(e.target.value)}>
-              {OWN_GAMES.map((g) => <option key={g} value={g}>{t.gameNames[g]}{party.custom_counts?.[g] ? ` (${party.custom_counts[g]})` : ''}</option>)}
-            </select>
-          </label>
-          <label className="field">
-            <span>{format}</span>
-            <textarea className="input" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={format} />
-          </label>
-          <div className="row gap-10 wrap"><Btn disabled={busy || !text.trim()} onClick={add}>{t.ownAdd}</Btn></div>
-          {mine.length === 0 ? <p className="caption">{t.ownEmpty}</p> : (
-            <div className="stack gap-4">
-              {mine.map((item) => (
-                <div key={item.id} className="row gap-8 center own-item">
-                  <span className="grow">{item.prompt}{item.answer ? ` → ${item.answer}` : ''}</span>
-                  <Btn size="sm" variant="ghost" onClick={async () => { try { const r = await api.removePrompt(code, item.id); setData(r.data); } catch (e: any) { toast(friendlyError(e, t)); } }}>{t.ownDelete}</Btn>
-                </div>
-              ))}
+    <div className="stack gap-10 own-words">
+      <div className="row between center wrap gap-8">
+        <h3 className="h3">{t.ownFor.replace('{game}', t.gameNames[game] || game)}{mine.length ? ` · ${mine.length}` : ''}</h3>
+        {savedN > mine.length ? <Btn size="sm" variant="soft" disabled={busy} onClick={useSaved}>{t.useSaved.replace('{n}', String(savedN))}</Btn> : null}
+      </div>
+      <p className="caption">{t.ownLead}</p>
+      <textarea className="input" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={format} />
+      <div className="row gap-10 wrap center"><Btn size="sm" disabled={busy || !text.trim()} onClick={add}>{t.ownAdd}</Btn><span className="caption">{t.savedNote}</span></div>
+      {mine.length > 0 && (
+        <div className="stack gap-4">
+          {mine.map((item) => (
+            <div key={item.id} className="row gap-8 center own-item">
+              <span className="grow">{item.prompt}{item.answer ? ` → ${item.answer}` : ''}</span>
+              <Btn size="sm" variant="ghost" onClick={async () => { try { const r = await api.removePrompt(code, item.id); setData(r.data); } catch (e: any) { toast(friendlyError(e, t)); } }}>{t.ownDelete}</Btn>
             </div>
-          )}
+          ))}
+        </div>
+      )}
+      {mine.length > 0 && (
+        <>
           <p className="caption">{t.ownMode}</p>
           <Seg value={(data?.mode || party.content_mode || 'builtin') as 'builtin' | 'mix' | 'only'} onChange={async (mode) => { try { const r = await api.promptMode(code, mode); setData(r.data); } catch (e: any) { toast(friendlyError(e, t)); } }}
             options={[{ value: 'builtin', label: t.ownBuiltin }, { value: 'mix', label: t.ownMix }, { value: 'only', label: t.ownOnly }]} />
-        </div>
+        </>
       )}
-    </Card>
+    </div>
   );
 }
 

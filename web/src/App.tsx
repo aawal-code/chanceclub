@@ -570,7 +570,7 @@ export default function App() {
         ) : (
           <Home t={t} parties={parties} identity={identity} guestName={guestName}
             setGuestName={(name) => { setGuestNameState(name); setGuestName(name); }}
-            onStart={createParty} onJoin={joinParty} onOpen={openParty}
+            onStart={() => go({ name: 'party' })} onJoin={joinParty} onOpen={openParty}
             onBrowse={() => go({ name: 'games' })} onSolo={() => go({ name: 'detail', id: 'wordle' })}
             onGame={(id) => go({ name: 'detail', id })} busy={busy} />
         );
@@ -632,7 +632,7 @@ export default function App() {
             identity={identity}
             guestName={guestName}
             setGuestName={(name) => { setGuestNameState(name); setGuestName(name); }}
-            onStart={createParty}
+            onStart={() => go({ name: 'party' })}
             onJoin={joinParty}
             onOpen={openParty}
             onBrowse={() => go({ name: 'games' })}
