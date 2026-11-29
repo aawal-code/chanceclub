@@ -1074,3 +1074,4 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .picker-slot .name { font-weight: 800; font-size: 20px; }
 .picker-slot[data-spinning='true'] { border-color: var(--ink); }
 .picker-slot[data-spinning='true'] .name { filter: blur(.6px); }
+.hero-art::after { display: none !important; }
