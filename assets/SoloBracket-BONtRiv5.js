@@ -1,4 +1,4 @@
-import{r,j as e,B as o,a as m,C as j}from"./index-DEXeOm0S.js";import{d as u,B as g,p as N,S as b,b as f,m as w}from"./Bracket-D52zeer4.js";function v({t:a,onBack:p}){const[c,d]=r.useState({...u,text:`Alex
+import{r,j as e,B as o,a as m,C as j}from"./index-CISYZ8SA.js";import{d as u,B as g,p as N,S as b,b as f,m as w}from"./Bracket-Cw6e37Uu.js";function v({t:a,onBack:p}){const[c,d]=r.useState({...u,text:`Alex
 Sam
 Noor
 Jo
