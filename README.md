@@ -1,58 +1,89 @@
 <div align="center">
 
-# ChanceClub
+<img src="docs/banner.png" alt="ChanceClub" width="100%">
 
-**Party games for the room. Open a lobby, share a code, let chance do the rest.**
+<br>
 
-[![Live](https://img.shields.io/badge/live-aawal--code.github.io%2Fchanceclub-3dff7a?style=for-the-badge&labelColor=0b0b0c)](https://aawal-code.github.io/chanceclub/)
-![React](https://img.shields.io/badge/React_19-0b0b0c?style=flat-square&logo=react)
-![Vite](https://img.shields.io/badge/Vite_7-0b0b0c?style=flat-square&logo=vite)
-![TypeScript](https://img.shields.io/badge/TypeScript-0b0b0c?style=flat-square&logo=typescript)
-![Laravel](https://img.shields.io/badge/Laravel_13-0b0b0c?style=flat-square&logo=laravel)
-![Node](https://img.shields.io/badge/Node_22_ws-0b0b0c?style=flat-square&logo=nodedotjs)
-![Postgres](https://img.shields.io/badge/Postgres_(Neon)-0b0b0c?style=flat-square&logo=postgresql)
-![Free tier](https://img.shields.io/badge/hosting-free_tier-0b0b0c?style=flat-square)
+[![Play now](https://img.shields.io/badge/PLAY_NOW-aawal--code.github.io%2Fchanceclub-3dff7a?style=for-the-badge&labelColor=0b0b0c)](https://aawal-code.github.io/chanceclub/)
 
-<img src="docs/hero.png" alt="ChanceClub landing page" width="820">
+![React](https://img.shields.io/badge/React_19-0b0b0c?style=for-the-badge&logo=react&logoColor=61dafb)
+![Vite](https://img.shields.io/badge/Vite_7-0b0b0c?style=for-the-badge&logo=vite&logoColor=a78bfa)
+![TypeScript](https://img.shields.io/badge/TypeScript-0b0b0c?style=for-the-badge&logo=typescript&logoColor=3178c6)
+![Laravel](https://img.shields.io/badge/Laravel_13-0b0b0c?style=for-the-badge&logo=laravel&logoColor=ff2d20)
+![Node](https://img.shields.io/badge/Node_22-0b0b0c?style=for-the-badge&logo=nodedotjs&logoColor=5fa04e)
+![Postgres](https://img.shields.io/badge/Postgres-0b0b0c?style=for-the-badge&logo=postgresql&logoColor=4169e1)
 
 </div>
 
-18 games, up to 20 players per room, no account needed. English, Egyptian Arabic (RTL) and German. 16 themes. Every icon is SVG.
+<table align="center">
+<tr>
+<td align="center"><b>18</b><br>games</td>
+<td align="center"><b>20</b><br>players per room</td>
+<td align="center"><b>3</b><br>languages (EN, Egyptian AR, DE)</td>
+<td align="center"><b>16</b><br>themes</td>
+<td align="center"><b>$0</b><br>free-tier hosting</td>
+</tr>
+</table>
 
 <p align="center">
-  <img src="docs/games.png" alt="3D game carousel and random picker" height="300">
-  &nbsp;
-  <img src="docs/mobile.png" alt="Phone layout" height="300">
+  <img src="docs/hero.png" alt="Landing page" width="900">
 </p>
 
-## Games
+## Features
 
-- **Solo or party (7):** Wordle, Dice, Coin flip, Wheel, Number, Yes/No, Bracket.
-- **Party only (11):** Draw and Guess, Trivia, Would You Rather, Most Likely, Categories, Charades, Who Am I, Imposter, Word Bomb, Two Truths and a Lie, Never Have I Ever.
-- **Tournaments:** a host chains games into one score. Placement points are 10, 7, 5, 4, 3, 2 for places 1 to 6.
+| | |
+|---|---|
+| **Rooms, no accounts** | Open a lobby, share a six-letter code or QR, play as a guest. Sign up later and the guest history moves to the account. |
+| **Server-side fairness** | Outcomes, turn order and private answers stay on the server. Wordle word lists never ship to the client. |
+| **Tournaments** | A host chains games into one score. Placement points are 10, 7, 5, 4, 3, 2 for places 1 to 6. |
+| **Live drawing** | Draw and Guess streams strokes over WebSocket in a normalised 4000-unit space, so every screen draws the same picture. |
+| **Three languages** | English, Egyptian Arabic (full RTL) and German. All icons are SVG. |
+
+<p align="center">
+  <img src="docs/games.png" alt="Game carousel and random picker" width="900">
+</p>
+
+### Games
+
+| Solo or party (7) | Party only (11) |
+|---|---|
+| Wordle, Dice, Coin flip, Wheel, Number, Yes/No, Bracket | Draw and Guess, Trivia, Would You Rather, Most Likely, Categories, Charades, Who Am I, Imposter, Word Bomb, Two Truths and a Lie, Never Have I Ever |
+
+<p align="center">
+  <img src="docs/catalog.png" alt="Game catalog" width="900">
+</p>
+
+### On a phone
+
+<p align="center">
+  <img src="docs/mobile.png" alt="Phone layout" height="620">
+</p>
 
 ## Architecture
 
-```
- browser (Vite + React, GitHub Pages)
-    |  HTTPS, bearer token, polling            WebSocket /ws (Draw and Guess only)
-    v                                                  v
- Render free web service (Docker)
- +-------------------------------------------------------------+
- | Node gateway on the public port                             |
- |   /ws            -> in-memory Draw and Guess rooms          |
- |   everything else -> reverse proxy to Apache :8080          |
- | Apache + PHP 8.4 + Laravel 13 JSON API                      |
- +---------------------------+---------------------------------+
-                             |  PDO pgsql
-                             v
-                    Postgres on Neon (free)
+```mermaid
+flowchart LR
+    B["Browser<br/>Vite + React<br/>GitHub Pages"]
+    subgraph R["Render free web service (Docker)"]
+        G["Node gateway<br/>public port"]
+        A["Apache + PHP 8.4<br/>Laravel 13 JSON API"]
+        W["Draw and Guess rooms<br/>in memory"]
+        G -- "reverse proxy :8080" --> A
+        G --- W
+    end
+    N[("Postgres<br/>Neon free")]
+    K["GitHub Actions<br/>keepalive, 10 min"]
+    B -- "HTTPS + bearer token, polling" --> G
+    B -. "WebSocket /ws" .-> G
+    A -- "PDO pgsql" --> N
+    W -- "signed score post" --> A
+    K -- "GET /api/v1/up" --> G
 ```
 
 - **Web** (`web/`): Vite 7, React 19, TypeScript, hash routing. No UI library. Deployed to the `gh-pages` branch under `/chanceclub/`. The only runtime dependency besides React is `qrcode-generator` for invite QR codes.
-- **API** (`backend/`): Laravel. Players are either accounts or guests. Both authenticate with bearer tokens, stored only as SHA-256 hashes. Guest tokens last 60 days and move to an account on sign-up. Rate limits: 240 requests a minute per token, 30 a minute on auth routes.
-- **Gateway** (`backend/ws/server.js`): a 300-line Node process that owns the public port, spawns Apache, proxies HTTP to it, and runs the Draw and Guess rooms. When a game ends it posts the scores to the API at `/api/internal/draw-result`, signed with a key derived from `APP_KEY`.
-- **Database:** Postgres. Parties, players, rounds, submissions, matches, match results and tournaments are plain tables with the unique and composite indexes the hot lookups need. The leaderboard is computed from `match_results`, there is no separate table.
+- **API** (`backend/`): Laravel. Players are accounts or guests. Both use bearer tokens, stored only as SHA-256 hashes. Guest tokens last 60 days. Rate limits: 240 requests a minute per token, 30 a minute on auth routes.
+- **Gateway** (`backend/ws/server.js`): a 300-line Node process that owns the public port, spawns Apache, proxies HTTP to it, and runs the Draw and Guess rooms. When a game ends it posts scores to `/api/internal/draw-result`, signed with a key derived from `APP_KEY`.
+- **Database:** Postgres. Parties, players, rounds, submissions, matches, match results and tournaments are plain tables with the unique and composite indexes the hot lookups need. The leaderboard is computed from `match_results`.
 
 ## How the key parts work
 
