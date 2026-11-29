@@ -1,7 +1,7 @@
 import { GAME_GROUPS } from '../games/meta';
 import { QR } from '../components/QR';
 import { Avatar, FounderMark, AVATAR_PRESETS } from '../components/Avatar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, getAvatarPreset, setAvatarPreset, type Party } from '../api';
 import TournamentCard from './TournamentCard';
@@ -23,6 +23,7 @@ export function dayPartyName(t: Strings, locale: Locale): string {
 
 /** A guest gets a random face the first time, so two friends do not look the same. */
 function useFirstAvatar(enabled: boolean) {
+  const touched = useRef(false);
   const [preset, setPreset] = useState<string | null>(() => {
     const saved = getAvatarPreset();
     if (saved || !enabled) return saved;
@@ -30,7 +31,13 @@ function useFirstAvatar(enabled: boolean) {
     setAvatarPreset(random);
     return random;
   });
-  return { preset, show: enabled, pick: (value: string) => { setAvatarPreset(value); setPreset(value); } };
+  const avoid = (other: string | null) => {
+    if (!enabled || !other || preset !== other || touched.current) return;
+    const options = AVATAR_PRESETS.filter((x) => x !== other);
+    const next = options[Math.floor(Math.random() * options.length)];
+    setAvatarPreset(next); setPreset(next);
+  };
+  return { preset, show: enabled, avoid, pick: (value: string) => { touched.current = true; setAvatarPreset(value); setPreset(value); } };
 }
 
 function AvatarRow({ t, preset, onPick }: { t: Strings; preset: string | null; onPick: (value: string) => void }) {
@@ -50,7 +57,7 @@ function AvatarRow({ t, preset, onPick }: { t: Strings; preset: string | null; o
 
 /** A small dot. Words only when the connection is really bad, and never for someone alone. */
 function ConnDot({ rtt, online, alone, label }: { rtt: number | null | undefined; online: boolean; alone: boolean; label: string }) {
-  const bad = online && typeof rtt === 'number' && rtt >= 1500 && !alone;
+  const bad = online && typeof rtt === 'number' && rtt >= 2500 && !alone;
   const color = !online ? '#adb5bd' : bad ? '#e03131' : typeof rtt === 'number' && rtt >= 900 && !alone ? '#f08c00' : '#2f9e44';
   return (
     <span className="row gap-4 center" style={{ fontSize: 11, color: 'var(--muted)', display: 'inline-flex' }} title={typeof rtt === 'number' ? `${rtt} ms` : undefined}>
@@ -111,7 +118,7 @@ export default function PartyScreen({
     setHostName(null);
     if (!initialCode || initialCode.length < 4) return;
     let live = true;
-    api.peekParty(initialCode).then((r) => { if (live) setHostName(r.data.host); }).catch(() => { /* ignore */ });
+    api.peekParty(initialCode).then((r) => { if (!live) return; setHostName(r.data.host); face.avoid(r.data.host_preset || null); }).catch(() => { /* ignore */ });
     return () => { live = false; };
   }, [initialCode]);
 

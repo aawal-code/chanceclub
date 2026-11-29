@@ -99,6 +99,8 @@ export function GameWords({ t, party, game }: { t: Strings; party: Party; game: 
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => { api.prompts(code).then((r) => setData(r.data)).catch(() => { /* ignore */ }); }, [code]);
   useEffect(() => { load(); }, [load]);
+  const box = React.useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, []);
   const format = game === 'trivia' ? t.ownFmtTrivia : game === 'wyr' ? t.ownFmtPair : game === 'imposter' ? t.ownFmtWord : t.ownFmtOne;
   const mine = (data?.items || []).filter((i) => i.game === game);
   const savedN = data?.saved?.[game] || 0;
@@ -121,7 +123,7 @@ export function GameWords({ t, party, game }: { t: Strings; party: Party; game: 
     finally { setBusy(false); }
   };
   return (
-    <div className="stack gap-10 own-words">
+    <div className="stack gap-10 own-words" ref={box}>
       <div className="row between center wrap gap-8">
         <h3 className="h3">{t.ownFor.replace('{game}', t.gameNames[game] || game)}{mine.length ? ` · ${mine.length}` : ''}</h3>
         {savedN > mine.length ? <Btn size="sm" variant="soft" disabled={busy} onClick={useSaved}>{t.useSaved.replace('{n}', String(savedN))}</Btn> : null}

@@ -178,8 +178,8 @@ class PartyFlowController extends Controller
     {
         $party = DB::table('parties')->where('invite_code', strtoupper($code))->first();
         if (!$party) return response()->json(['message' => 'Party not found.'], 404);
-        $host = $party->host_player_id ? DB::table('party_players')->where('id', $party->host_player_id)->value('display_name') : null;
-        return response()->json(['data' => ['name' => $party->name, 'host' => $host, 'status' => $party->status]]);
+        $hp = $party->host_player_id ? DB::table('party_players')->where('id', $party->host_player_id)->first() : null;
+        return response()->json(['data' => ['name' => $party->name, 'host' => $hp->display_name ?? null, 'host_preset' => $hp->avatar_preset ?? null, 'status' => $party->status]]);
     }
 
     /** Copy this host's saved words for one game into the party. */
