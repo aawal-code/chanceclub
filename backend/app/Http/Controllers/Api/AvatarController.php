@@ -105,13 +105,16 @@ class AvatarController extends Controller
     {
         $custom = $userId ? DB::table('user_avatars')->where('user_id', $userId)->exists() : false;
 
-        return self::avatarFrom($custom, $userId, $preset, $version);
+        $role = $userId ? DB::table('users')->where('id', $userId)->value('role') : null;
+
+        return self::avatarFrom($custom, $userId, $preset, $version, $role);
     }
 
     /** Same shape when the caller already knows whether a custom picture exists (no extra query per member). */
-    public static function avatarFrom(bool $custom, ?int $userId, ?string $preset = null, int $version = 0): array
+    public static function avatarFrom(bool $custom, ?int $userId, ?string $preset = null, int $version = 0, ?string $role = null): array
     {
         return [
+            'badge' => $role === 'founder' ? 'founder' : null,
             'preset' => $preset ?: 'ink',
             'custom' => $custom,
             'url' => $custom ? '/avatars/'.$userId.'?v='.$version : null,

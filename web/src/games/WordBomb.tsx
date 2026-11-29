@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Party } from '../api';
 import type { Locale, Strings } from '../i18n';
 import { Btn, Card, Field } from '../components/ui';
-import { Avatar } from '../components/Avatar';
+import { Avatar, FounderMark } from '../components/Avatar';
 import { Act, Clock, Reveal, Shell, useServerOffset } from './kit';
 
 export type WordBombState = {
@@ -135,7 +135,7 @@ export default function WordBomb({ t, locale, party, onAct, onAdvance, onFinish,
               return (
                 <div key={member.id} className="row gap-10 center">
                   <Avatar avatar={member.avatar} name={member.name} size={24} />
-                  <span className="grow" style={{ fontWeight: 700, fontSize: 14 }}>{member.name}{member.id === party.self_player_id ? ` · ${t.you}` : ''}</span>
+                  <span className="grow" style={{ fontWeight: 700, fontSize: 14 }}>{member.name}<FounderMark avatar={member.avatar} label={t.founder} />{member.id === party.self_player_id ? ` · ${t.you}` : ''}</span>
                   <span className="mono" style={{ fontWeight: 800, color: points > 0 ? 'var(--hit)' : 'var(--muted)' }}><bdi dir="ltr">+{points}</bdi></span>
                 </div>
               );

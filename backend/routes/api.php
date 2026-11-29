@@ -70,6 +70,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/parties/{code}/request', [PartyFlowController::class, 'myRequest']);
         Route::post('/parties/{code}/requests/{id}/{action}', [PartyFlowController::class, 'decide'])->whereNumber('id')->whereIn('action', ['approve', 'deny']);
         Route::post('/parties/{code}/host', [PartyFlowController::class, 'makeHost']);
+        Route::post('/parties/{code}/kick', [PartyFlowController::class, 'kick']);
         Route::get('/parties/{code}/prompts', [PartyFlowController::class, 'prompts']);
         Route::post('/parties/{code}/prompts', [PartyFlowController::class, 'addPrompts']);
         Route::delete('/parties/{code}/prompts/{id}', [PartyFlowController::class, 'removePrompt'])->whereNumber('id');

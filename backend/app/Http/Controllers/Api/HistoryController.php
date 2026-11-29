@@ -32,6 +32,10 @@ class HistoryController extends Controller
             if ($r->wins !== $last) { $rank = $i + 1; $last = $r->wins; }
             $out[] = ['rank' => $rank, 'player_key' => $r->player_key, 'name' => $r->name, 'games' => (int) $r->games, 'wins' => (int) $r->wins, 'points' => (int) $r->points];
         }
+        $userIds = collect($out)->pluck('player_key')->filter(fn ($k) => str_starts_with($k, 'u'))->map(fn ($k) => (int) substr($k, 1))->all();
+        $founders = $userIds ? DB::table('users')->whereIn('id', $userIds)->where('role', 'founder')->pluck('id')->map(fn ($id) => 'u'.$id)->all() : [];
+        foreach ($out as &$row) { $row['badge'] = in_array($row['player_key'], $founders, true) ? 'founder' : null; }
+        unset($row);
         return $out;
     }
 

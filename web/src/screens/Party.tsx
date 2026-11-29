@@ -1,6 +1,6 @@
 import { GAME_GROUPS } from '../games/meta';
 import { QR } from '../components/QR';
-import { Avatar } from '../components/Avatar';
+import { Avatar, FounderMark } from '../components/Avatar';
 import React, { useEffect, useState } from 'react';
 import type { Party } from '../api';
 import TournamentCard from './TournamentCard';
@@ -17,13 +17,14 @@ const GAMES = ['wordle', 'draw', 'bracket', 'trivia', 'charades', 'whoami', 'imp
 export default function PartyScreen({
   t, locale, identity, guestName, setGuestName, parties, activeParty, busy, initialCode,
   onCreate, onJoin, onOpen, onReady, onStart, onLeave, onOpenGame, onSignIn, onTournament, onLeaveGroup,
-  pending, onClaim, onCancelPending, onDecide, onHost,
+  pending, onClaim, onCancelPending, onDecide, onHost, onKick,
 }: {
   pending: { code: string; status: 'pending' | 'denied' } | null;
   onClaim: (code: string, playerId: string) => void;
   onCancelPending: () => void;
   onDecide: (id: string, action: 'approve' | 'deny') => void;
   onHost: (playerId: string) => void;
+  onKick: (playerId: string, ban: boolean) => void;
   t: Strings;
   locale: Locale;
   identity: { kind: 'user' | 'guest'; name: string } | null;
@@ -45,6 +46,7 @@ export default function PartyScreen({
   onLeaveGroup: (code: string) => void;
 }) {
   const toast = useToast();
+  const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [partyName, setPartyName] = useState('');
   const [joinCode, setJoinCode] = useState(initialCode || '');
   const [picked, setPicked] = useState('wordle');
@@ -106,18 +108,31 @@ export default function PartyScreen({
 
             <div className="stack gap-4">
               <p className="caption">{t.members}</p>
+              {kickTarget && (
+                <div className="kick-scrim" onClick={() => setKickTarget(null)}>
+                  <div className="kick-card stack gap-14" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+                    <h3 className="h3">{t.kickTitle.replace('{name}', kickTarget.name)}</h3>
+                    <div className="stack gap-8">
+                      <Btn variant="ghost" onClick={() => { onKick(kickTarget.id, false); setKickTarget(null); }}>{t.kickKeep}</Btn>
+                      <Btn variant="solid" onClick={() => { onKick(kickTarget.id, true); setKickTarget(null); }}>{t.kickBan}</Btn>
+                      <Btn variant="ghost" onClick={() => setKickTarget(null)}>{t.kickCancel}</Btn>
+                    </div>
+                  </div>
+                </div>
+              )}
               {activeParty.members.map((member) => (
                 <div key={member.id} className="member">
                   <Avatar avatar={member.avatar} name={member.name} size={38} />
                   <div className="grow stack">
                     <span className="name">
-                      {member.name}
+                      {member.name}<FounderMark avatar={member.avatar} label={t.founder} />
                       {member.is_host ? <span className="caption" style={{ marginLeft: 8 }}>· {t.host}</span> : null}
                       {member.id === activeParty.self_player_id ? <span className="caption" style={{ marginLeft: 8 }}>· {t.you}</span> : null}
                     </span>
                     <span className="meta">{member.online ? t.connected : <span className="sit-out">{t.sittingOut}</span>} · {member.ready ? <span className="ready-pop"><Glyph name="check" size={13} /> {t.ready}</span> : t.notReady} · <LagPill rtt={member.rtt} online={member.online} labels={{ none: t.lagNone, slight: t.lagSlight, heavy: t.lagHeavy, checking: t.lagChecking, offline: t.sittingOut }} /></span>
                   </div>
                   {activeParty.is_host && !member.is_host ? <Btn size="sm" variant="ghost" onClick={() => onHost(member.id)}>{t.makeHost}</Btn> : null}
+                  {activeParty.is_host && !member.is_host && activeParty.status === 'lobby' ? <Btn size="sm" variant="ghost" onClick={() => setKickTarget({ id: member.id, name: member.name })}>{t.kickBtn}</Btn> : null}
                   <span className="dot" data-on={member.online} />
                   <span className="mono" style={{ fontWeight: 700 }}>{member.score}</span>
                 </div>

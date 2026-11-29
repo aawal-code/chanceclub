@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { api, avatarUploadWithProgress, setSavedUser, setSession, setAvatarPreset, type AvatarInfo } from '../api';
-import { Avatar, AVATAR_PRESETS } from '../components/Avatar';
+import { Avatar, FounderMark, AVATAR_PRESETS } from '../components/Avatar';
 import type { Locale, Strings } from '../i18n';
 import { Btn, Card, Field, Seg, useToast } from '../components/ui';
 import type { ThemeName } from '../App';
@@ -180,7 +180,7 @@ export default function Profile({
         <div className="row gap-14 center wrap">
           <Avatar avatar={avatar} name={displayName || 'A'} size={56} />
           <div className="stack gap-4">
-            <span className="h2">{displayName || t.guestName}</span>
+            <span className="h2">{displayName || t.guestName}<FounderMark avatar={avatar} label={t.founder} /></span>
             <span className="caption">{isAccount ? t.account : t.guestAccount}</span>
           </div>
         </div>

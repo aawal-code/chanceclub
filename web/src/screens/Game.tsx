@@ -13,7 +13,7 @@ const TruthsGame = React.lazy(() => import('../games/Truths'));
 import type { Act } from '../games/kit';
 import { Clock, useServerOffset } from '../games/kit';
 import { Keyboard, WordleBoard, keyStatesFrom } from '../games/Wordle';
-import { Avatar } from '../components/Avatar';
+import { Avatar, FounderMark } from '../components/Avatar';
 import { NextBar, PlayersStrip, RequestsBar } from '../components/PartyFlow';
 
 const AWARD_GAMES = ['categories', 'whoami', 'charades'];
@@ -156,7 +156,7 @@ function GameInner({
               <div key={member.id} className="row gap-10 center">
                 <span className="caption mono" style={{ width: 18 }}>{index + 1}</span>
                 <Avatar avatar={member.avatar} name={member.name} size={30} />
-                <span className="grow" style={{ fontWeight: 700, fontSize: 14 }}>{member.name}{member.id === party.self_player_id ? ` · ${t.you}` : ''}</span>
+                <span className="grow" style={{ fontWeight: 700, fontSize: 14 }}>{member.name}<FounderMark avatar={member.avatar} label={t.founder} />{member.id === party.self_player_id ? ` · ${t.you}` : ''}</span>
                 <LagPill rtt={member.rtt} online={member.online} labels={{ none: t.lagNone, slight: t.lagSlight, heavy: t.lagHeavy, checking: t.lagChecking, offline: t.sittingOut }} />
                 <span className="mono" style={{ fontWeight: 800 }}>{member.score}</span>
               </div>

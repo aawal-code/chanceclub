@@ -1106,3 +1106,13 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .wall-slot.filled { border: var(--bw) solid var(--gold); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 28%, var(--surface)), var(--surface)); color: var(--ink); font-weight: 800; font-size: 15px; opacity: 1; box-shadow: 0 0 22px -10px var(--gold); }
 .wall-slot.filled .trophy { color: var(--gold); }
 @media (max-width: 640px) { .wall-steps { grid-template-columns: 1fr; } .wall-slots { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- Founder badge ------------------------------------------------------ */
+.founder-ring { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.founder-tag {
+  display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 8px; padding: 2px 8px 2px 6px;
+  border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; line-height: 1.4;
+}
+.kick-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.6); }
+.kick-card { width: min(420px, 100%); padding: 22px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }

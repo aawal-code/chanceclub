@@ -42,10 +42,16 @@ export function PresetFace({ preset, size = 28 }: { preset: AvatarPreset; size?:
   );
 }
 
+export function FounderMark({ avatar, label }: { avatar?: AvatarInfo | null; label: string }) {
+  if (avatar?.badge !== 'founder') return null;
+  return <span className="founder-tag" title={label}><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="currentColor"/></svg>{label}</span>;
+}
+
 export function Avatar({ avatar, name = '', size = 28, className = '' }: { avatar?: AvatarInfo | null; name?: string; size?: number; className?: string }) {
   const [broken, setBroken] = useState(false);
   const preset = normalize(avatar?.preset || presetForName(name));
   const src = avatar?.custom && avatar.url && !broken ? assetUrl(avatar.url) : null;
+  if (avatar?.badge === 'founder') className = `${className} founder-ring`;
 
   if (src) {
     return (

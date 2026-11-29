@@ -9,7 +9,7 @@ const TOKEN_KEY = 'cc.token';
 const USER_KEY = 'cc.user';
 const GUEST_KEY = 'cc.guest';
 
-export type AvatarInfo = { preset: string; custom: boolean; url: string | null };
+export type AvatarInfo = { preset: string; custom: boolean; url: string | null; badge?: 'founder' | null };
 
 export type Member = {
   id: string;
@@ -336,6 +336,7 @@ export const api = {
   claim: (code: string, playerId: string, avatarPreset?: string | null) => request<{ requested: boolean; request: MyRequest }>(`/parties/${encodeURIComponent(code)}/claim`, 'POST', { player_id: Number(playerId), avatar_preset: avatarPreset || undefined }),
   myRequest: (code: string) => request<{ request: MyRequest }>(`/parties/${encodeURIComponent(code)}/request`),
   decide: (code: string, id: string, action: 'approve' | 'deny') => request<{ ok: boolean }>(`/parties/${encodeURIComponent(code)}/requests/${id}/${action}`, 'POST'),
+  kickPlayer: (code: string, playerId: string, ban: boolean) => request<{ ok: boolean }>(`/parties/${encodeURIComponent(code)}/kick`, 'POST', { player_id: Number(playerId), ban }),
   makeHost: (code: string, playerId: string) => request<{ ok: boolean }>(`/parties/${encodeURIComponent(code)}/host`, 'POST', { player_id: Number(playerId) }),
   prompts: (code: string) => request<{ data: CustomPrompts }>(`/parties/${encodeURIComponent(code)}/prompts`),
   addPrompts: (code: string, game: string, lines: string[]) => request<{ data: CustomPrompts; added: number; skipped: number }>(`/parties/${encodeURIComponent(code)}/prompts`, 'POST', { game, lines }),
@@ -350,5 +351,5 @@ export const api = {
 };
 
 export type HistoryRow = { id: string; game: string; mode: string; party: string | null; score: number; place: number | null; winner: boolean; finished_at: string; rounds: number };
-export type BoardRow = { rank: number; player_key: string; name: string; games: number; wins: number; points: number };
+export type BoardRow = { badge?: 'founder' | null; rank: number; player_key: string; name: string; games: number; wins: number; points: number };
 export type Board = { game: string | null; days: number; rows: BoardRow[]; me: string; mine?: BoardRow | null; most_winner: BoardRow | null };

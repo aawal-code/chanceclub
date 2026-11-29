@@ -16,6 +16,9 @@ class PartyFlow
     {
         $userId = $identity['kind'] === 'user' ? $identity['id'] : null;
         $guestId = $identity['kind'] === 'guest' ? $identity['id'] : null;
+        if (DB::table('party_kicks')->where('party_id', $party->id)->where('banned', true)->where($userId ? 'user_id' : 'guest_id', $userId ?: $guestId)->exists()) {
+            throw new HttpException(403, 'The host removed you from this party.');
+        }
         $mine = DB::table('party_requests')->where('party_id', $party->id)
             ->where($userId ? 'user_id' : 'guest_id', $userId ?: $guestId)->orderByDesc('id')->first();
         if ($mine && $mine->status === 'pending') {

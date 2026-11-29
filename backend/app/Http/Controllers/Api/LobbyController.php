@@ -116,7 +116,11 @@ class LobbyController extends Controller
         $identity = $this->identity($request);
         $party = $this->party($code);
         $player = $this->player($party->id, $identity);
-        if (!$player) return response()->json(['message' => 'Party not found.'], 404);
+        if (!$player) {
+            $kick = $this->kickRow((int) $party->id, $identity);
+            if ($kick) return response()->json(['message' => 'The host removed you from the party.', 'kicked' => true, 'banned' => (bool) $kick->banned], 410);
+            return response()->json(['message' => 'Party not found.'], 404);
+        }
         if (!$player->last_seen_at || \App\Support\History::age($player->last_seen_at) >= 8) {
             DB::table('party_players')->where('id', $player->id)->update(['last_seen_at' => now(), 'updated_at' => now()]);
         }
@@ -145,6 +149,9 @@ class LobbyController extends Controller
         $preset = $this->presetFrom($request);
         $party = DB::table('parties')->where('invite_code', strtoupper($code))->first();
         if (!$party) return response()->json(['message' => 'Lobby not found or already started.'], 404);
+        $kick = $this->kickRow((int) $party->id, $identity);
+        if ($kick && $kick->banned) return response()->json(['message' => 'The host removed you from this party.', 'kicked' => true, 'banned' => true], 403);
+        if ($kick) DB::table('party_kicks')->where('party_id', $party->id)->where('banned', false)->where($identity['kind'] === 'user' ? 'user_id' : 'guest_id', $identity['id'])->delete();
         if ($party->status !== 'lobby') {
             // A game is running. Someone already in it just returns; anyone else asks the host.
             if ($this->player((int) $party->id, $identity)) return response()->json(['data' => $this->partyView($party, $identity), 'message' => 'Back in.']);
@@ -578,6 +585,12 @@ class LobbyController extends Controller
         return DB::table('parties')->where('invite_code', strtoupper($code))->first() ?? throw new HttpException(404, 'Party not found.');
     }
 
+    private function kickRow(int $partyId, array $identity): ?object
+    {
+        return DB::table('party_kicks')->where('party_id', $partyId)
+            ->where($identity['kind'] === 'user' ? 'user_id' : 'guest_id', $identity['id'])->orderByDesc('banned')->orderByDesc('id')->first();
+    }
+
     private function player(int $partyId, array $identity): ?object
     {
         return DB::table('party_players')->where('party_id', $partyId)
@@ -643,6 +656,7 @@ class LobbyController extends Controller
         // Live version, not the one snapshotted at join: a new photo must get a new address.
         $avatarVersions = DB::table('users')->whereIn('id', $members->pluck('user_id')->filter()->all())->pluck('avatar_version', 'id');
         // Live preset too, so a face changed on the profile page shows in lobbies already open.
+        $roles = DB::table('users')->whereIn('id', $members->pluck('user_id')->filter()->all())->pluck('role', 'id');
         $userPresets = DB::table('users')->whereIn('id', $members->pluck('user_id')->filter()->all())->pluck('avatar_preset', 'id');
         $guestPresets = DB::table('guest_identities')->whereIn('id', $members->pluck('guest_id')->filter()->all())->pluck('avatar_preset', 'id');
         $myPlayer = $members->first(fn ($person) => ($identity['kind'] === 'user' ? (int) $person->user_id : (int) $person->guest_id) === (int) $identity['id']);
@@ -723,7 +737,8 @@ class LobbyController extends Controller
                     $person->user_id ? in_array((int) $person->user_id, $customAvatars, true) : false,
                     $person->user_id ? (int) $person->user_id : null,
                     ($person->user_id ? ($userPresets[$person->user_id] ?? null) : ($person->guest_id ? ($guestPresets[$person->guest_id] ?? null) : null)) ?: $person->avatar_preset,
-                    (int) ($avatarVersions[$person->user_id] ?? 0)
+                    (int) ($avatarVersions[$person->user_id] ?? 0),
+                    $person->user_id ? ($roles[$person->user_id] ?? null) : null
                 ),
             ])->values()->all(),
             'self_player_id' => $myPlayer ? (string) $myPlayer->id : null,

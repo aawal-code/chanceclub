@@ -283,6 +283,12 @@ export default function App() {
         if (result.data.status === 'playing' && parseHash().name === 'party') go({ name: 'game' });
       } catch (error) {
         if (cancelled) return;
+        if (error instanceof ApiError && error.status === 410) {
+          setActiveParty(null);
+          toast(t.kickedNotice);
+          go({ name: 'home' });
+          return;
+        }
         if (error instanceof ApiError && (error.status === 404 || error.status === 401)) {
           setActiveParty(null);
           go({ name: 'home' });
@@ -453,6 +459,15 @@ export default function App() {
     } catch (error: any) { toast(friendlyError(error, t)); }
   }, [activeParty?.code, t, toast]);
 
+  const kickPlayer = useCallback(async (playerId: string, ban: boolean) => {
+    if (!activeParty) return;
+    try {
+      await api.kickPlayer(activeParty.code, playerId, ban);
+      const fresh = await api.party(activeParty.code);
+      setActiveParty(fresh.data);
+    } catch (error: any) { toast(friendlyError(error, t)); }
+  }, [activeParty?.code, t, toast]);
+
   const handHost = useCallback(async (playerId: string) => {
     if (!activeParty) return;
     try {
@@ -534,6 +549,7 @@ export default function App() {
             onCancelPending={() => setPending(null)}
             onDecide={decideRequest}
             onHost={handHost}
+            onKick={kickPlayer}
             onTournament={(p, started) => { setActiveParty(p); if (started) go({ name: 'game' }); }}
           />
         );

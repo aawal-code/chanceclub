@@ -106,6 +106,28 @@ class PartyFlowController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /** Host removes a player from the lobby. ban=true also closes the door on rejoining. */
+    public function kick(Request $request, string $code): JsonResponse
+    {
+        $data = $request->validate(['player_id' => ['required', 'integer', 'min:1'], 'ban' => ['sometimes', 'boolean']]);
+        $identity = $this->identity($request);
+        $party = $this->party($code);
+        $this->requireHost($party, $identity);
+        if ($party->status !== 'lobby') throw new HttpException(409, 'You can remove players between games.');
+        $target = DB::table('party_players')->where('party_id', $party->id)->where('id', $data['player_id'])->first();
+        if (!$target) throw new HttpException(404, 'That player is not in this party.');
+        if ((int) $target->id === (int) $party->host_player_id) throw new HttpException(422, 'The host cannot be removed.');
+        DB::transaction(function () use ($party, $target, $data) {
+            DB::table('party_kicks')->insert([
+                'party_id' => $party->id, 'user_id' => $target->user_id, 'guest_id' => $target->guest_id,
+                'banned' => (bool) ($data['ban'] ?? false), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('party_players')->where('id', $target->id)->delete();
+            DB::table('parties')->where('id', $party->id)->update(['updated_at' => now()]);
+        });
+        return response()->json(['ok' => true]);
+    }
+
     /* ------------------------------------------------------------ host-written prompts */
 
     public function prompts(Request $request, string $code): JsonResponse
