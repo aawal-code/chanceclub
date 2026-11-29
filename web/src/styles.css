@@ -1049,3 +1049,23 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 [dir='rtl'] .flip-btn { right: auto; left: 10px; }
 .btn-link { align-self: flex-start; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .flip-inner, .cyl-ring { transition: none; } }
+
+/* ---- 3D hero die ---- */
+.die3d-wrap { position: relative; display: grid; place-items: center; perspective: 900px; }
+.die3d { perspective: 700px; cursor: grab; touch-action: none; user-select: none; outline-offset: 8px; }
+.die3d:active { cursor: grabbing; }
+.die3d-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.die3d-face { position: absolute; inset: 0; background: var(--surface-2); border: 3px solid var(--ink); border-radius: 22px; backface-visibility: hidden; display: grid; }
+.die3d-shadow { position: absolute; bottom: 22px; left: 20%; right: 20%; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+.die3d-hint { position: absolute; bottom: -6px; margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+/* ---- carousel flip ---- */
+.cyl-card { padding: 0; overflow: visible; display: block; }
+.cyl-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.cyl-card[data-flipped='true'] .cyl-flip { transform: rotateY(180deg); }
+.cyl-side { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; background: var(--surface); }
+.cyl-back { transform: rotateY(180deg); padding: 10px; gap: 8px; }
+.cyl-what { font-size: 11px; line-height: 1.4; color: var(--ink-soft); text-align: center; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.cyl-play { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+.cyl-stage { height: 200px; }
+.cyl-card { height: 160px; }
+.how .band + .band { margin-top: 14px; }

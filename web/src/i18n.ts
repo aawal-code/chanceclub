@@ -198,7 +198,9 @@ const en = {
     yesno: 'Ask the room a question and get a yes or a no.',
     bracket: 'Fill a bracket and pick winners down to a champion.',
   } as Record<string, string>,
-  flickHint: 'Flick them',
+  dieHint: 'Tap to roll. Drag to spin.', playAction: 'Play ', moreRoomT: 'Up to 20 in a room', moreRoomB: 'Phones are the controllers. Players who drop out are skipped, and the host role passes on by itself.',
+  moreGamesT: '18 games, one night', moreGamesB: 'Word games, drawing, trivia, bluffing and quick deciders. Run a tournament to chain several games into one score.',
+  moreRankT: 'Scores that stay', moreRankB: 'Every finished game lands on the Ranks board. Play as a guest, or sign in to keep your history.',
   gameHow: {
     wordle: {
       what: 'A word puzzle for the whole room. Everyone gets the same secret five-letter word and six tries at it.',
@@ -484,7 +486,9 @@ const ar: Strings = {
     yesno: 'اسأل الغرفة سؤالاً واحصل على نعم أو لا.',
     bracket: 'املأ الجدول واختر الفائزين حتى البطل.',
   } as Record<string, string>,
-  flickHint: 'اضرب الحاجات دي',
+  dieHint: 'دوس عشان ترمي. اسحب عشان تلف.', playAction: 'العب ', moreRoomT: 'لحد ٢٠ واحد في الأوضة', moreRoomB: 'الموبايلات هي الدراعات. اللي يفصل بيتخطوه، والمضيف بيتنقل لوحده.',
+  moreGamesT: '١٨ لعبة في ليلة واحدة', moreGamesB: 'ألعاب كلمات ورسم ومعلومات وخداع وقرارات سريعة. اعمل بطولة تجمع كذا لعبة في نتيجة واحدة.',
+  moreRankT: 'نتايجك بتفضل', moreRankB: 'كل لعبة بتخلص بتتسجل في لوحة الترتيب. العب كضيف، أو سجّل دخول عشان تحتفظ بتاريخك.',
   gameHow: {
     wordle: {
       what: 'لعبة كلمات للغرفة كلها. يحصل الجميع على الكلمة السرية نفسها المكوّنة من خمسة أحرف، ولديهم ست محاولات.',
@@ -763,7 +767,9 @@ const de: Strings = {
     yesno: 'Stell dem Raum eine Frage und bekomm ein Ja oder Nein.',
     bracket: 'Turnierbaum füllen und bis zum Sieger durchklicken.',
   } as Record<string, string>,
-  flickHint: 'Schnipp sie an',
+  dieHint: 'Tippen zum Würfeln. Ziehen zum Drehen.', playAction: 'Spielen ', moreRoomT: 'Bis zu 20 pro Raum', moreRoomB: 'Handys sind die Controller. Wer rausfliegt, wird übersprungen, die Host-Rolle wandert von selbst weiter.',
+  moreGamesT: '18 Spiele, ein Abend', moreGamesB: 'Wortspiele, Zeichnen, Quiz, Bluffen und schnelle Entscheider. Ein Turnier verbindet mehrere Spiele zu einem Ergebnis.',
+  moreRankT: 'Punkte bleiben', moreRankB: 'Jedes beendete Spiel landet in der Rangliste. Spiele als Gast oder melde dich an, um deinen Verlauf zu behalten.',
   gameHow: {
     wordle: {
       what: 'Ein Worträtsel für den ganzen Raum. Alle bekommen dasselbe geheime Wort mit fünf Buchstaben und sechs Versuche.',
@@ -883,6 +889,9 @@ export type ArDialect = 'eg' | 'msa';
 /* Arabic dialect registry. `ar` above is Modern Standard Arabic and is the base every dialect falls back to.
    A new dialect (for example Syrian) is a copy of the Egyptian block below with its own overrides plus one registry entry. */
 const arEG: Partial<Strings> = {
+  dieHint: 'دوس عشان ترمي. اسحب عشان تلف.', playAction: 'العب ', moreRoomT: 'لحد ٢٠ واحد في الأوضة', moreRoomB: 'الموبايلات هي الدراعات. اللي يفصل بيتخطوه، والمضيف بيتنقل لوحده.',
+  moreGamesT: '١٨ لعبة في ليلة واحدة', moreGamesB: 'ألعاب كلمات ورسم ومعلومات وخداع وقرارات سريعة. اعمل بطولة تجمع كذا لعبة في نتيجة واحدة.',
+  moreRankT: 'نتايجك بتفضل', moreRankB: 'كل لعبة بتخلص بتتسجل في لوحة الترتيب. العب كضيف، أو سجّل دخول عشان تحتفظ بتاريخك.',
   noGuessesLeft: 'خلصت محاولاتك',
   waiting: 'مستني المضيف', notReady: 'مش جاهز', offline: 'مش متصل',
   needTwo: 'محتاجين لاعبين اتنين على الأقل', everyoneReady: 'لازم الكل يبقى جاهز',

@@ -4,7 +4,7 @@ import type { Strings } from '../i18n';
 import { lcw } from '../i18n';
 import { DieLogo, Glyph } from '../components/brand';
 import { Btn, Card, Field } from '../components/ui';
-import { FlickToys, GameCylinder, FlipCard } from '../components/Fun';
+import { Die3D, GameCylinder } from '../components/Fun';
 import { soloGames, partyGames } from '../games/meta';
 
 export default function Home({
@@ -60,15 +60,13 @@ export default function Home({
           </div>
         </div>
         <div className="hero-art">
-          <DieLogo size={200} animated />
-          <FlickToys hint={t.flickHint} />
+          <Die3D size={190} hint={t.dieHint} />
         </div>
       </section>
 
-      <details className="section how">
-        <summary className="h2">{t.howItWorks}</summary>
+      <section className="section how">
         <div className="section-head">
-          <h2 className="h1">{t.whatTitle}</h2>
+          <h2 className="h1">{t.howItWorks}</h2>
         </div>
         <p className="lead">{t.whatBody}</p>
         <div className="band">
@@ -84,7 +82,19 @@ export default function Home({
             </div>
           ))}
         </div>
-      </details>
+        <div className="band">
+          {[
+            { title: t.moreRoomT, body: t.moreRoomB },
+            { title: t.moreGamesT, body: t.moreGamesB },
+            { title: t.moreRankT, body: t.moreRankB },
+          ].map((item) => (
+            <div className="band-card" key={item.title}>
+              <span className="h3">{item.title}</span>
+              <span className="caption">{item.body}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="section">
         <div className="section-title"><h2 className="h1">{t.allGames}</h2></div>
@@ -100,7 +110,12 @@ export default function Home({
         </div>
         <div className="game-grid stagger">
           {soloGames.map((game) => (
-            <FlipCard key={`solo-${game.id}`} id={game.id} badge={t.solo} t={t} onOpen={() => onGame(game.id)} />
+            <button key={`solo-${game.id}`} className="game-card" onClick={() => onGame(game.id)}>
+              <span className="badge">{t.solo}</span>
+              <span className="glyph"><Glyph name={game.id} /></span>
+              <span className="name">{t.gameNames[game.id]}</span>
+              <span className="desc">{t.gameDesc[game.id]}</span>
+            </button>
           ))}
         </div>
       </section>
@@ -115,7 +130,12 @@ export default function Home({
         </div>
         <div className="game-grid stagger">
           {partyGames.map((game) => (
-            <FlipCard key={`party-${game.id}`} id={game.id} badge={game.modes.includes('solo') ? t.both : t.multiplayer} t={t} onOpen={() => onGame(game.id)} />
+            <button key={`party-${game.id}`} className="game-card" onClick={() => onGame(game.id)}>
+              <span className="badge">{game.modes.includes('solo') ? t.both : t.multiplayer}</span>
+              <span className="glyph"><Glyph name={game.id} /></span>
+              <span className="name">{t.gameNames[game.id]}</span>
+              <span className="desc">{t.gameDesc[game.id]}</span>
+            </button>
           ))}
         </div>
       </section>
