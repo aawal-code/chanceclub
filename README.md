@@ -20,9 +20,9 @@
 18 games, up to 20 players per room, no account needed. English, Egyptian Arabic (RTL) and German. 16 themes. Every icon is SVG.
 
 <p align="center">
-  <img src="docs/games.png" alt="3D game carousel and random picker" width="540">
+  <img src="docs/games.png" alt="3D game carousel and random picker" height="300">
   &nbsp;
-  <img src="docs/mobile.png" alt="Phone layout" width="190">
+  <img src="docs/mobile.png" alt="Phone layout" height="300">
 </p>
 
 ## Games
@@ -56,7 +56,7 @@
 
 ## How the key parts work
 
-**Lobbies and rounds.** Party state lives in Postgres rows. The client polls `GET /parties/{code}` every 2 seconds, every 0.9 seconds for Imposter, Word Bomb and Two Truths, and five times slower in a hidden tab. Each poll runs `maintain()`, which settles quick-answer rounds, hands the host role to someone present after 30 seconds of silence, and runs the countdown into the next round. Presence is the `last_seen_at` column. Writes are rate-limited: it only updates every 8 seconds, and the API token's `last_used_at` every 5 minutes.
+**Lobbies and rounds.** Party state lives in Postgres rows. The client polls `GET /parties/{code}` every 2 seconds, every 0.9 seconds for Imposter, Word Bomb and Two Truths, and five times slower in a hidden tab. Each poll runs `maintain()`, which settles quick-answer rounds, hands the host role to someone present after 30 seconds of silence, and runs the countdown into the next round. Presence is the `last_seen_at` column. Writes are throttled: presence updates at most every 8 seconds, and the API token's `last_used_at` every 5 minutes.
 
 **Fairness and secrets.** Round outcomes, turn order and private answers are generated and kept on the server. Wordle answers (2,314 words) and allowed guesses (10,656) never reach the client bundle. Who Am I and Charades secrets are only returned to the player whose turn it is.
 
