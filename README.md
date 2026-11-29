@@ -62,7 +62,7 @@
 
 **Content.** Prompt banks are plain text files in `backend/content/{game}.{locale}.txt`, one prompt per line, with `question|answer;alternate` for answer-based games. English counts: trivia 520, imposter 428, who am I 380, would you rather 304, categories 302, charades 300, never have I ever 218, two truths 204, most likely 201.
 
-**Answer matching.** `Content::norm` lowercases, converts Arabic-Indic digits, strips diacritics and tatweel, folds alef forms, ة/ه, ى/ي, drops punctuation and a leading Arabic "ال". In Draw and Guess a guess one letter off gets a "close" nudge.
+**Answer matching.** `Content::norm` lowercases, converts Arabic-Indic digits, strips diacritics and tatweel, folds the alef forms into one, ta marbuta into ha, alef maqsura into ya, and drops punctuation and a leading Arabic definite article. In Draw and Guess a guess one letter off gets a "close" nudge.
 
 **Draw and Guess.** Strokes are streamed over WebSocket in a normalised coordinate space (4000 units), so every screen size draws the same picture. The server picks three word choices (easy, medium, hard), reveals hint letters on a timer, scores a correct guess from 50 to 500 points by time left, pays the drawer a bonus, and skips absent drawers.
 
