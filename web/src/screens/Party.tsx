@@ -2,6 +2,7 @@ import { GAME_GROUPS } from '../games/meta';
 import { QR } from '../components/QR';
 import { Avatar, FounderMark } from '../components/Avatar';
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Party } from '../api';
 import TournamentCard from './TournamentCard';
 import type { Locale, Strings } from '../i18n';
@@ -108,7 +109,7 @@ export default function PartyScreen({
 
             <div className="stack gap-4">
               <p className="caption">{t.members}</p>
-              {kickTarget && (
+              {kickTarget && createPortal(
                 <div className="kick-scrim" onClick={() => setKickTarget(null)}>
                   <div className="kick-card stack gap-14" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                     <h3 className="h3">{t.kickTitle.replace('{name}', kickTarget.name)}</h3>
@@ -118,7 +119,8 @@ export default function PartyScreen({
                       <Btn variant="ghost" onClick={() => setKickTarget(null)}>{t.kickCancel}</Btn>
                     </div>
                   </div>
-                </div>
+                </div>,
+                document.body
               )}
               {activeParty.members.map((member) => (
                 <div key={member.id} className="member">
