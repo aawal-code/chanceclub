@@ -61,6 +61,7 @@ class ChanceClubController extends Controller
         $user = $this->user($request);
         if ($user) {
             $user->fill($data)->save();
+            if (isset($data['avatar_preset'])) DB::table('party_players')->where('user_id', $user->id)->update(['avatar_preset' => $data['avatar_preset']]);
             return response()->json(['user' => $this->userView($user->fresh())]);
         }
 
@@ -71,6 +72,7 @@ class ChanceClubController extends Controller
             if (isset($data['name'])) $fields['display_name'] = trim($data['name']);
             if (isset($data['avatar_preset'])) $fields['avatar_preset'] = $data['avatar_preset'];
             DB::table('guest_identities')->where('id', $guest->id)->update($fields);
+            if (isset($data['avatar_preset'])) DB::table('party_players')->where('guest_id', $guest->id)->update(['avatar_preset' => $data['avatar_preset']]);
             $guest = DB::table('guest_identities')->find($guest->id);
         }
 

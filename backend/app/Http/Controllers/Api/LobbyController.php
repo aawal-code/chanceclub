@@ -642,6 +642,9 @@ class LobbyController extends Controller
         $customAvatars = DB::table('user_avatars')->whereIn('user_id', $members->pluck('user_id')->filter()->all())->pluck('user_id')->map(fn ($id) => (int) $id)->all();
         // Live version, not the one snapshotted at join: a new photo must get a new address.
         $avatarVersions = DB::table('users')->whereIn('id', $members->pluck('user_id')->filter()->all())->pluck('avatar_version', 'id');
+        // Live preset too, so a face changed on the profile page shows in lobbies already open.
+        $userPresets = DB::table('users')->whereIn('id', $members->pluck('user_id')->filter()->all())->pluck('avatar_preset', 'id');
+        $guestPresets = DB::table('guest_identities')->whereIn('id', $members->pluck('guest_id')->filter()->all())->pluck('avatar_preset', 'id');
         $myPlayer = $members->first(fn ($person) => ($identity['kind'] === 'user' ? (int) $person->user_id : (int) $person->guest_id) === (int) $identity['id']);
         if (!$myPlayer) throw new HttpException(404, 'Party not found.');
         $round = DB::table('party_rounds')->where('party_id', $party->id)->orderByDesc('round_number')->first();
@@ -719,7 +722,7 @@ class LobbyController extends Controller
                 'avatar' => \App\Http\Controllers\Api\AvatarController::avatarFrom(
                     $person->user_id ? in_array((int) $person->user_id, $customAvatars, true) : false,
                     $person->user_id ? (int) $person->user_id : null,
-                    $person->avatar_preset,
+                    ($person->user_id ? ($userPresets[$person->user_id] ?? null) : ($person->guest_id ? ($guestPresets[$person->guest_id] ?? null) : null)) ?: $person->avatar_preset,
                     (int) ($avatarVersions[$person->user_id] ?? 0)
                 ),
             ])->values()->all(),
