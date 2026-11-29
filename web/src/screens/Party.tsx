@@ -114,8 +114,8 @@ export default function PartyScreen({
                   <div className="kick-card stack gap-14" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                     <h3 className="h3">{t.kickTitle.replace('{name}', kickTarget.name)}</h3>
                     <div className="stack gap-8">
-                      <Btn variant="ghost" onClick={() => { onKick(kickTarget.id, false); setKickTarget(null); }}>{t.kickKeep}</Btn>
-                      <Btn variant="solid" onClick={() => { onKick(kickTarget.id, true); setKickTarget(null); }}>{t.kickBan}</Btn>
+                      <Btn variant="solid" onClick={() => { onKick(kickTarget.id, false); setKickTarget(null); }}>{t.kickKeep}</Btn>
+                      <Btn variant="ghost" onClick={() => { onKick(kickTarget.id, true); setKickTarget(null); }}>{t.kickBan}</Btn>
                       <Btn variant="ghost" onClick={() => setKickTarget(null)}>{t.kickCancel}</Btn>
                     </div>
                   </div>

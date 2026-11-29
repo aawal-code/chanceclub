@@ -7,6 +7,7 @@ export function friendlyError(e: any, t: Strings): string {
   if (status === 0) return t.errNet;
   if (status === 401) return t.errAuth;
   if (status === 404) return t.errRoom;
+  if (status === 403 && /removed you/i.test(msg)) return t.bannedNotice;
   if (status === 403) return t.errHost;
   if (status === 429) return t.errSlow;
   if (status === 409 && /no guesses/i.test(msg)) return t.noGuessesLeft;
