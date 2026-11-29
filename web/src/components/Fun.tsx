@@ -115,3 +115,39 @@ export function GameCylinder({ t, onGame }: { t: Strings; onGame: (id: string) =
     </div>
   );
 }
+
+/* ---------- can't decide: random game picker ---------- */
+export function GamePicker({ t, onGame }: { t: Strings; onGame: (id: string) => void }) {
+  const ids = GAMES.map((g) => g.id);
+  const [shown, setShown] = useState<string | null>(null);
+  const [spinning, setSpinning] = useState(false);
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const spin = () => {
+    if (spinning) return;
+    setSpinning(true);
+    const final = ids[Math.floor(Math.random() * ids.length)];
+    const total = 22 + Math.floor(Math.random() * 6);
+    let i = 0; let cur = Math.floor(Math.random() * ids.length);
+    const tick = () => {
+      i += 1; cur = (cur + 1) % ids.length;
+      const id = i >= total ? final : ids[cur];
+      setShown(id);
+      if (i >= total) { setSpinning(false); return; }
+      timer.current = window.setTimeout(tick, 45 + i * i * 0.45);
+    };
+    tick();
+  };
+  return (
+    <div className="picker">
+      <h2 className="h1">{t.pickTitle}</h2>
+      <div className="picker-slot" data-spinning={spinning} aria-live="polite">
+        {shown ? (<><span className="glyph"><Glyph name={shown} /></span><span className="name">{t.gameNames[shown]}</span></>) : <span className="caption">{t.pickHint}</span>}
+      </div>
+      <div className="row gap-8 center wrap">
+        <button className="btn" data-size="lg" disabled={spinning} onClick={spin}>{shown ? t.pickAgain : t.pickBtn}</button>
+        {shown && !spinning && <button className="btn" data-variant="ghost" data-size="lg" onClick={() => onGame(shown)}>{t.playAction}<Glyph name="arrow" size={14} /></button>}
+      </div>
+    </div>
+  );
+}

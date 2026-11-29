@@ -4,7 +4,7 @@ import type { Strings } from '../i18n';
 import { lcw } from '../i18n';
 import { DieLogo, Glyph } from '../components/brand';
 import { Btn, Card, Field } from '../components/ui';
-import { Die3D, GameCylinder } from '../components/Fun';
+import { Die3D, GameCylinder, GamePicker } from '../components/Fun';
 import { soloGames, partyGames } from '../games/meta';
 
 export default function Home({
@@ -99,6 +99,10 @@ export default function Home({
       <section className="section">
         <div className="section-title"><h2 className="h1">{t.allGames}</h2></div>
         <GameCylinder t={t} onGame={onGame} />
+      </section>
+
+      <section className="section">
+        <GamePicker t={t} onGame={onGame} />
       </section>
 
       <section className="section">

@@ -1069,3 +1069,10 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .cyl-stage { height: 200px; }
 .cyl-card { height: 160px; }
 .how .band + .band { margin-top: 14px; }
+
+/* ---- random picker ---- */
+.picker { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.picker-slot { min-width: min(320px, 100%); min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: var(--bw) solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px; }
+.picker-slot .name { font-weight: 800; font-size: 20px; }
+.picker-slot[data-spinning='true'] { border-color: var(--ink); }
+.picker-slot[data-spinning='true'] .name { filter: blur(.6px); }
