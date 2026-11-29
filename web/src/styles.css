@@ -1051,13 +1051,13 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 @media (prefers-reduced-motion: reduce) { .flip-inner, .cyl-ring { transition: none; } }
 
 /* ---- 3D hero die ---- */
-.die3d-wrap { position: relative; margin-bottom: 30px; display: grid; place-items: center; perspective: 900px; }
+.die3d-wrap { position: relative; margin-bottom: 0; display: grid; place-items: center; perspective: 900px; }
 .die3d { perspective: 700px; cursor: grab; touch-action: none; user-select: none; outline-offset: 8px; }
 .die3d:active { cursor: grabbing; }
 .die3d-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
 .die3d-face { position: absolute; inset: 0; background: var(--surface-2); border: 3px solid var(--ink); border-radius: 22px; backface-visibility: hidden; display: grid; }
-.die3d-shadow { position: absolute; bottom: 22px; left: 20%; right: 20%; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
-.die3d-hint { position: absolute; bottom: -34px; margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.die3d-shadow { position: absolute; top: calc(100% - 70px); left: 20%; right: 20%; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+.die3d-hint { position: relative; margin: 34px 0 0; text-align: center; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 /* ---- carousel flip ---- */
 .cyl-card { padding: 0; overflow: visible; display: block; }
 .cyl-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
