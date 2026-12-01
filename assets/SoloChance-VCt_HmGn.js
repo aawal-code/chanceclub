@@ -1,4 +1,4 @@
-import{r as n,j as e,B as w,a as C,C as D,S as G,F as K}from"./index-EG2b5weF.js";import{W as _,a as q}from"./Wheel-Uy283Ph0.js";function V({t:s,gameId:a,onBack:v}){const[t,o]=n.useState(!1),[c,g]=n.useState([1,1]),[p,N]=n.useState(null),[W,S]=n.useState(null),[x,z]=n.useState("100"),[R,b]=n.useState(null),[F,j]=n.useState(null),[M,E]=n.useState(`Pizza
+import{r as n,j as e,B as w,a as C,C as D,S as G,F as K}from"./index-A1VdvAPY.js";import{W as _,a as q}from"./Wheel-D4_SL0wn.js";function V({t:s,gameId:a,onBack:v}){const[t,o]=n.useState(!1),[c,g]=n.useState([1,1]),[p,N]=n.useState(null),[W,S]=n.useState(null),[x,z]=n.useState("100"),[R,b]=n.useState(null),[F,j]=n.useState(null),[M,E]=n.useState(`Pizza
 Tacos
 Sushi
 Burgers`),[f,T]=n.useState("keep"),[h,r]=n.useState([]),[A,B]=n.useState(0),[y,P]=n.useState(0),i=M.split(`
