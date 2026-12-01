@@ -151,14 +151,14 @@ export function ThemeCylinder({ t, theme, setTheme }: { t: Strings; theme: Theme
         <div className="cyl-ring" style={{ transform: `translateZ(${-radius}px) rotateY(${angle}deg)` }}>
           {THEMES.map((option, i) => (
             <div key={option.id} className="cyl-card" data-front={i === front} data-on={theme === option.id}
-              style={{ width: cardW, transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}
+              style={{ width: cardW, transform: `rotateY(${i * step}deg) translateZ(${radius}px)`, background: option.bg, color: option.ink }}
               role="button" aria-pressed={theme === option.id}
               onClick={() => { if (drag.current?.moved) return; goTo(i); setTheme(option.id); }}>
-              <span className="cyl-swatch" style={{ background: option.bg }}>
+              <span className="name theme-name" style={{ color: option.ink }}>{themeLabels[option.id]}</span>
+              <span className="theme-dots" aria-hidden="true">
                 <span className="swatch-chip" style={{ background: option.ink }} />
-                <span className="swatch-chip" style={{ background: option.surface }} />
+                <span className="swatch-chip" style={{ background: option.surface, outline: `1px solid ${option.ink}` }} />
               </span>
-              <span className="name">{themeLabels[option.id]}</span>
               {theme === option.id && <span className="cyl-active" aria-hidden="true"><Glyph name="check" size={12} /></span>}
             </div>
           ))}

@@ -1138,3 +1138,6 @@ input, textarea, select { font-size: 16px !important; }
 
 .game-card { position: relative; }
 .pick-order { position: absolute; top: 8px; inset-inline-end: 8px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--ink); color: var(--bg, #fff); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.cyl-card .theme-name { font-size: 17px; text-align: center; }
+.cyl-card .theme-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 6px; }
+.cyl-card[data-on='true'] .cyl-active { color: #fff; }
