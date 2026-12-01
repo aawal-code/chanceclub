@@ -110,7 +110,7 @@ function GameInner({
           <span className="caption">{party.name} · {party.code}</span>
         </div>
         <div className="row gap-8 center">
-          <span className="caption">{t.round} {round?.number ?? 1}</span>
+          <span className="caption">{round?.of && round?.cap ? t.roundOf.replace('{n}', String(round.of)).replace('{m}', String(round.cap)) : `${t.round} ${round?.number ?? 1}`}</span>
           <Btn variant="ghost" size="sm" onClick={onLeave}>{t.leave}</Btn>
         </div>
       </div>
@@ -174,7 +174,7 @@ function GameInner({
 
           {party.is_host && (
             <div className="row gap-10 wrap">
-              <Btn onClick={onAdvance}>{t.nextRound}</Btn>
+              <Btn onClick={onAdvance}>{round.of && round.cap && round.of >= round.cap ? t.finishGame : t.nextRound}</Btn>
               <Btn variant="ghost" onClick={onFinish}>{t.endGame}</Btn>
             </div>
           )}

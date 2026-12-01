@@ -6,14 +6,9 @@ import React, { useState } from 'react';
 import { api, type Party } from '../api';
 import type { Locale, Strings } from '../i18n';
 import { Btn, Card, useToast } from '../components/ui';
-import { TOURNAMENT_POOL } from '../games/meta';
-
-const POOL = TOURNAMENT_POOL;
 
 export default function TournamentCard({ t, locale, party, onParty }: { t: Strings; locale: Locale; party: Party; onParty: (p: Party, started?: boolean) => void }) {
   const toast = useToast();
-  const [pool, setPool] = useState<string[]>(['trivia', 'wordle', 'categories']);
-  const [count, setCount] = useState(4);
   const [busy, setBusy] = useState(false);
   const tour = party.tournament;
   const gname = (id: string) => (t.gameNames as Record<string, string>)[id] || id;
@@ -52,7 +47,6 @@ export default function TournamentCard({ t, locale, party, onParty }: { t: Strin
         <div className="row gap-12 center"><span className="trophy-drop" ><Glyph name="trophy" size={38} /></span>{motionOn() && <span className="confetti" aria-hidden>{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.08}s`, background: ["var(--accent)","var(--ink)","var(--muted)","var(--accent)","var(--faint)"][i % 5] }} />)}</span>}
           <div className="grow"><div className="caption">{champs.length > 1 ? t.tCoChamps : t.tChampion}</div><div className="h2">{champs.map((c) => c.name).join(' & ')}</div>{champs.length > 1 && <div className="caption">{t.tTieNote}</div>}</div></div>
         {standings}
-        {party.is_host && <Btn variant="ghost" onClick={() => run(() => api.tournamentCreate(party.code, pool, count))} disabled={busy}>{t.tNewOne}</Btn>}
       </Card>
     );
   }
@@ -87,24 +81,5 @@ export default function TournamentCard({ t, locale, party, onParty }: { t: Strin
     );
   }
 
-  if (!party.is_host) return null;
-  return (
-    <Card pad="lg" className="stack gap-12">
-      <h2 className="h2">{t.tournament}</h2>
-      <p className="caption">{t.tHint}</p>
-      <p className="caption">{t.tGames}</p>
-      <div className="row gap-8 wrap">
-        {POOL.map((g) => (
-          <Btn key={g} size="sm" variant={pool.includes(g) ? 'solid' : 'ghost'} onClick={() => setPool((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g]))}>{gname(g)}</Btn>
-        ))}
-      </div>
-      <div className="row gap-10 center">
-        <span className="caption grow">{t.tCount}</span>
-        <Btn variant="ghost" size="sm" onClick={() => setCount((c) => Math.max(2, c - 1))}>−</Btn>
-        <span className="mono" style={{ fontWeight: 800, minWidth: 24, textAlign: 'center' }}>{count}</span>
-        <Btn variant="ghost" size="sm" onClick={() => setCount((c) => Math.min(10, c + 1))}>+</Btn>
-      </div>
-      <Btn disabled={busy || pool.length === 0} onClick={() => run(() => api.tournamentCreate(party.code, pool, count))}>{t.tCreate}</Btn>
-    </Card>
-  );
+  return null;
 }

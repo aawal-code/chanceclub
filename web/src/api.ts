@@ -26,6 +26,9 @@ export type Member = {
 
 export type Round = {
   number: number;
+  /** Round of this game (1-based) and the most it runs, when capped. */
+  of?: number | null;
+  cap?: number | null;
   game: string;
   prompt: string;
   options?: string[] | null;

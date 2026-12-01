@@ -1,4 +1,5 @@
-import { GAME_GROUPS } from '../games/meta';
+import { GAME_GROUPS, TOURNAMENT_POOL } from '../games/meta';
+import { friendlyError } from '../friendly';
 import { QR } from '../components/QR';
 import { Avatar, FounderMark, AVATAR_PRESETS } from '../components/Avatar';
 import React, { useEffect, useRef, useState } from 'react';
@@ -110,6 +111,9 @@ export default function PartyScreen({
   const [wheelText, setWheelText] = useState('');
   const [bSetup, setBSetup] = useState<SetupState>(defaultSetup);
   const [wheelMode, setWheelMode] = useState<'keep' | 'remove'>('keep');
+  const [mode, setMode] = useState<'one' | 'tour'>('one');
+  const [tourPicked, setTourPicked] = useState<string[]>([]);
+  const [tourBusy, setTourBusy] = useState(false);
 
   useEffect(() => {
     if (initialCode) setJoinCode(initialCode.toUpperCase());
@@ -139,6 +143,18 @@ export default function PartyScreen({
     const status = present.length < 2 ? t.stNeedFriends : !everyoneReady ? t.stNeedReady : t.stReadyGo;
     const startLabel = canStart ? t.startGame : present.length < 2 ? t.btnNeedPlayer : t.btnNeedReady;
     const doStart = () => onStart(picked, picked === 'bracket' ? { teams: buildTeams(bSetup, activeParty.members.map((x) => x.name)) } : picked === 'wheel' ? { entries: wheelText.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 24), eliminate: wheelMode === 'remove' } : undefined);
+
+    const startTournament = async () => {
+      setTourBusy(true);
+      try {
+        await api.tournamentCreate(activeParty.code, tourPicked, tourPicked.length);
+        const r = await api.tournamentAct(activeParty.code, 'next', { locale });
+        onTournament(r.data, true);
+      } catch (e: any) { toast(friendlyError(e, t)); } finally { setTourBusy(false); }
+    };
+    const tourLabel = !canStart ? startLabel : tourPicked.length < 2 ? t.tourNeedTwo : t.tourStart;
+    const togglePick = (game: string) => setTourPicked((list) => (list.includes(game) ? list.filter((x) => x !== game) : [...list, game]));
+    const inTour = mode === 'tour';
 
     return (
       <div className="lobby fade-up">
@@ -222,28 +238,43 @@ export default function PartyScreen({
               <div className="section-head">
                 <h2 className="h2">{t.chooseGame}</h2>
               </div>
-              {GAME_GROUPS.map((grp) => (
+              <Seg value={mode} onChange={setMode} options={[{ value: 'one', label: t.modeOne }, { value: 'tour', label: t.modeTour }]} />
+              {inTour && (
+                <div className="row between center wrap gap-8">
+                  <p className="caption grow">{t.tourPick}</p>
+                  <Btn size="sm" variant="ghost" onClick={() => setTourPicked(tourPicked.length === TOURNAMENT_POOL.length ? [] : [...TOURNAMENT_POOL])}>{t.tourAll}</Btn>
+                </div>
+              )}
+              {GAME_GROUPS.map((grp) => {
+                const ids = GAMES.filter((g) => grp.ids.includes(g) && (!inTour || TOURNAMENT_POOL.includes(g)));
+                if (ids.length === 0) return null;
+                return (
                 <div key={grp.key} className="stack gap-8">
                   <p className="caption" style={{ fontWeight: 700 }}>{t[grp.key]}</p>
                   <div className="game-grid">
-                    {GAMES.filter((g) => grp.ids.includes(g)).map((game) => (
+                    {ids.map((game) => {
+                      const sel = inTour ? tourPicked.includes(game) : picked === game;
+                      return (
                       <button
                         key={game}
                         className="game-card"
-                        data-selected={picked === game}
-                        onClick={() => setPicked(game)}
-                        style={picked === game ? { borderColor: 'var(--ink)', background: 'var(--surface-2)' } : undefined}
+                        data-selected={sel}
+                        onClick={() => (inTour ? togglePick(game) : setPicked(game))}
+                        style={sel ? { borderColor: 'var(--ink)', background: 'var(--surface-2)' } : undefined}
                       >
+                        {inTour && sel ? <span className="pick-order mono">{tourPicked.indexOf(game) + 1}</span> : null}
                         <span className="glyph"><Glyph name={game} /></span>
                         <span className="name">{t.gameNames[game]}</span>
                         <span className="desc">{t.gameDesc[game]}</span>
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
-              ))}
-              {picked === 'bracket' && <SetupForm t={t} setup={bSetup} onChange={setBSetup} hint={t.bracketPartyHint} />}
-              {picked === 'wheel' && (
+                );
+              })}
+              {!inTour && picked === 'bracket' && <SetupForm t={t} setup={bSetup} onChange={setBSetup} hint={t.bracketPartyHint} />}
+              {!inTour && picked === 'wheel' && (
                 <div className="stack gap-10">
                   <label className="field">
                     <span>{t.wheelEntries}</span>
@@ -253,21 +284,24 @@ export default function PartyScreen({
                   <Seg value={wheelMode} onChange={setWheelMode} options={[{ value: 'keep', label: t.wheelKeep }, { value: 'remove', label: t.wheelRemove }]} />
                 </div>
               )}
-              {OWN_GAMES_LIST.includes(picked) && <GameWords key={picked} t={t} party={activeParty} game={picked} />}
-              <div className="sticky-start"><Btn size="lg" disabled={!canStart || busy} onClick={doStart}>{startLabel}</Btn></div>
+              {!inTour && OWN_GAMES_LIST.includes(picked) && <GameWords key={picked} t={t} party={activeParty} game={picked} />}
+              <div className="sticky-start">
+                {inTour
+                  ? <Btn size="lg" disabled={!canStart || busy || tourBusy || tourPicked.length < 2} onClick={startTournament}>{tourLabel}</Btn>
+                  : <Btn size="lg" disabled={!canStart || busy} onClick={doStart}>{startLabel}</Btn>}
+              </div>
             </Card>
           )}
 
+          {activeParty.tournament && <TournamentCard t={t} locale={locale} party={activeParty} onParty={onTournament} />}
           {activeParty.is_host && (
             <details className="more-options">
               <summary>{t.moreOptions}</summary>
               <div className="stack gap-12" style={{ marginTop: 12 }}>
-                <TournamentCard t={t} locale={locale} party={activeParty} onParty={onTournament} />
                 <div><Btn variant="ghost" onClick={() => { if (window.confirm(t.deleteConfirm)) { onLeaveGroup(activeParty.code); onLeave(); } }}>{t.deleteParty}</Btn></div>
               </div>
             </details>
           )}
-          {!activeParty.is_host && <TournamentCard t={t} locale={locale} party={activeParty} onParty={onTournament} />}
         </div>
 
         <div className="stack gap-16">

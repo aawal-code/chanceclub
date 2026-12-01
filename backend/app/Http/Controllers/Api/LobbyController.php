@@ -374,9 +374,12 @@ class LobbyController extends Controller
     public function advanceParty(int $partyId): object
     {
         $party = (object) ['id' => $partyId];
-        $result = DB::transaction(function () use ($party) {
+        $capped = false;
+        $result = DB::transaction(function () use ($party, &$capped) {
             $locked = DB::table('parties')->where('id', $party->id)->lockForUpdate()->first();
             if ($locked->status !== 'playing' || !$locked->current_game) throw new HttpException(409, 'There is no active game.');
+            $cap = self::ROUND_CAP[$locked->current_game] ?? null;
+            if ($cap && $this->roundsPlayed((int) $locked->id, (int) $locked->round_number) >= $cap) { $capped = true; return $locked; }
             $number = (int) $locked->round_number + 1;
             $game = $locked->current_game;
             $previousRound = DB::table('party_rounds')->where('party_id', $locked->id)->orderByDesc('round_number')->first();
@@ -417,12 +420,13 @@ class LobbyController extends Controller
                 : ['round_number' => $number, 'auto_next_at' => null, 'updated_at' => now()]);
             return DB::table('parties')->find($locked->id);
         });
+        if ($capped) return $this->finishParty($partyId);
         return $result;
     }
 
     public function tournamentCreate(Request $request, string $code): JsonResponse
     {
-        $data = $request->validate(['games' => ['required', 'array', 'min:1', 'max:6'], 'games.*' => ['string', 'in:'.implode(',', \App\Support\Tournament::GAMES)], 'count' => ['required', 'integer', 'min:2', 'max:10']]);
+        $data = $request->validate(['games' => ['required', 'array', 'min:1', 'max:9'], 'games.*' => ['string', 'in:'.implode(',', \App\Support\Tournament::GAMES)], 'count' => ['required', 'integer', 'min:2', 'max:10']]);
         $identity = $this->identity($request);
         $party = $this->party($code);
         $this->requireHost($party, $identity);
@@ -434,7 +438,7 @@ class LobbyController extends Controller
             $lineup = [];
             while (count($lineup) < $data['count']) { $bag = $pool; shuffle($bag); $lineup = array_merge($lineup, $bag); }
             $lineup = array_slice($lineup, 0, $data['count']);
-            shuffle($lineup);
+            if (count($pool) !== (int) $data['count']) shuffle($lineup); // picked exactly N games: play them in the order picked
             DB::table('tournaments')->insert(['party_id' => $locked->id, 'status' => 'active', 'total_games' => $data['count'], 'current_index' => 0, 'lineup' => json_encode($lineup), 'points' => json_encode((object) []), 'created_at' => now(), 'updated_at' => now()]);
             return DB::table('parties')->find($locked->id);
         });
@@ -502,8 +506,24 @@ class LobbyController extends Controller
         $identity = $this->identity($request);
         $party = $this->party($code);
         $this->requireHost($party, $identity);
-        $result = DB::transaction(function () use ($party) {
-            $locked = DB::table('parties')->where('id', $party->id)->lockForUpdate()->first();
+        $result = $this->finishParty((int) $party->id);
+        return response()->json(['data' => $this->partyView($result, $identity)]);
+    }
+
+    /** How many rounds each game runs before it wraps up by itself. Decks and decider tools have no cap. */
+    private const ROUND_CAP = ['trivia' => 8, 'wordle' => 5, 'wyr' => 8, 'likely' => 8, 'neverhave' => 8, 'imposter' => 4, 'wordbomb' => 5, 'truths' => 4, 'categories' => 6, 'whoami' => 5, 'charades' => 6];
+
+    private function roundsPlayed(int $partyId, int $roundNumber): int
+    {
+        $prev = (int) DB::table('matches')->where('party_id', $partyId)->max('round_number');
+        return max(1, $roundNumber - $prev);
+    }
+
+    /** Record the game, then send everyone back to the lobby. Shared by the host's End button and the round cap. */
+    public function finishParty(int $partyId): object
+    {
+        return DB::transaction(function () use ($partyId) {
+            $locked = DB::table('parties')->where('id', $partyId)->lockForUpdate()->first();
             if ($locked->status === 'playing') {
                 if ($locked->current_game !== 'draw') \App\Support\History::recordParty($locked);
                 // Play again with the same people: whoever is still here stays ready, so nobody taps ready twice.
@@ -516,7 +536,6 @@ class LobbyController extends Controller
             }
             return DB::table('parties')->find($locked->id);
         });
-        return response()->json(['data' => $this->partyView($result, $identity)]);
     }
 
     private const AUTO_NEXT = ['trivia' => 10, 'wyr' => 8, 'likely' => 8, 'wordle' => 10, 'imposter' => 16, 'wordbomb' => 10, 'truths' => 16, 'neverhave' => 9];
@@ -708,6 +727,8 @@ class LobbyController extends Controller
         }
         $roundView = $round ? [
             'number' => (int) $round->round_number,
+            'of' => isset(self::ROUND_CAP[$round->game]) ? $this->roundsPlayed((int) $party->id, (int) $round->round_number) : null,
+            'cap' => self::ROUND_CAP[$round->game] ?? null,
             'game' => $round->game,
             'prompt' => $displayPrompt,
             'options' => (in_array($round->game, ['wyr', 'neverhave'], true) && $round->answer && str_contains((string) $round->answer, '|')) ? explode('|', (string) $round->answer, 2) : null,
