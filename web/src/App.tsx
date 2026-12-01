@@ -572,7 +572,7 @@ export default function App() {
             setGuestName={(name) => { setGuestNameState(name); setGuestName(name); }}
             onStart={() => go({ name: 'party' })} onJoin={joinParty} onOpen={openParty}
             onBrowse={() => go({ name: 'games' })} onSolo={() => go({ name: 'detail', id: 'wordle' })}
-            onGame={(id) => go({ name: 'detail', id })} busy={busy} />
+            onGame={(id) => go({ name: 'detail', id })} busy={busy} theme={theme} setTheme={setTheme} />
         );
       case 'games':
         return <Games t={t} onOpen={(id) => go({ name: 'detail', id })} onParty={() => go({ name: 'party' })} />;
@@ -639,6 +639,8 @@ export default function App() {
             onSolo={() => go({ name: 'detail', id: 'wordle' })}
             onGame={(id) => go({ name: 'detail', id })}
             busy={busy}
+            theme={theme}
+            setTheme={setTheme}
           />
         );
     }

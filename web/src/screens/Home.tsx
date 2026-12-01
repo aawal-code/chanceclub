@@ -1,15 +1,15 @@
-import { Trophy } from '../components/Trophy';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { Party } from '../api';
 import type { Strings } from '../i18n';
 import { lcw } from '../i18n';
 import { DieLogo, Glyph } from '../components/brand';
 import { Btn, Card, Field } from '../components/ui';
 import { Die3D, GameCylinder, GamePicker } from '../components/Fun';
-import { soloGames, partyGames } from '../games/meta';
+import { THEMES } from '../themes';
+import type { ThemeName } from '../App';
 
 export default function Home({
-  t, parties, identity, guestName, setGuestName, onStart, onJoin, onOpen, onBrowse, onSolo, onGame, busy,
+  t, parties, identity, guestName, setGuestName, onStart, onJoin, onOpen, onBrowse, onSolo, onGame, busy, theme, setTheme,
 }: {
   t: Strings;
   parties: Party[];
@@ -23,8 +23,14 @@ export default function Home({
   onSolo: () => void;
   onGame: (id: string) => void;
   busy: boolean;
+  theme: ThemeName;
+  setTheme: (t: ThemeName) => void;
 }) {
   const [joinCode, setJoinCode] = useState('');
+  const themeLabels: Record<ThemeName, string> = useMemo(
+    () => ({ ink: t.themeInk, paper: t.themePaper, midnight: t.themeMidnight, sand: t.themeSand, neon: t.themeNeon, brutal: t.themeBrutal, terminal: t.themeTerminal, candy: t.themeCandy, forest: t.themeForest, newsprint: t.themeNewsprint, amber: t.themeAmber, ocean: t.themeOcean, sunset: t.themeSunset, arctic: t.themeArctic, blueprint: t.themeBlueprint, handheld: t.themeHandheld }),
+    [t],
+  );
   const [tipOpen, setTipOpen] = useState(() => { try { return !localStorage.getItem('cc.tip1'); } catch { return false; } });
 
   return (
@@ -109,37 +115,18 @@ export default function Home({
       <section className="section">
         <div className="section-title">
           <div className="stack gap-4">
-            <h2 className="h1">{t.soloGames}</h2>
-            <p className="section-sub">{t.soloHint}</p>
+            <h2 className="h1">{t.themesTitle}</h2>
+            <p className="section-sub">{t.themesHint}</p>
           </div>
         </div>
-        <div className="game-grid stagger">
-          {soloGames.map((game) => (
-            <button key={`solo-${game.id}`} className="game-card" onClick={() => onGame(game.id)}>
-              <span className="badge">{t.solo}</span>
-              <span className="glyph"><Glyph name={game.id} /></span>
-              <span className="name">{t.gameNames[game.id]}</span>
-              <span className="desc">{t.gameDesc[game.id]}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="section-title">
-          <div className="stack gap-4">
-            <h2 className="h1">{t.partyGames}</h2>
-            <p className="section-sub">{t.partyHint}</p>
-          </div>
-          <Btn variant="ghost" size="sm" onClick={onBrowse}>{t.allGames}<Glyph name="arrow" size={16} /></Btn>
-        </div>
-        <div className="game-grid stagger">
-          {partyGames.map((game) => (
-            <button key={`party-${game.id}`} className="game-card" onClick={() => onGame(game.id)}>
-              <span className="badge">{game.modes.includes('solo') ? t.both : t.multiplayer}</span>
-              <span className="glyph"><Glyph name={game.id} /></span>
-              <span className="name">{t.gameNames[game.id]}</span>
-              <span className="desc">{t.gameDesc[game.id]}</span>
+        <div className="theme-grid">
+          {THEMES.map((option) => (
+            <button key={option.id} className="theme-swatch" data-on={theme === option.id} onClick={() => setTheme(option.id)} aria-pressed={theme === option.id}>
+              <span className="swatch-preview" style={{ background: option.bg }}>
+                <span className="swatch-chip" style={{ background: option.ink }} />
+                <span className="swatch-chip" style={{ background: option.surface }} />
+              </span>
+              <span className="swatch-name">{themeLabels[option.id]}</span>
             </button>
           ))}
         </div>
@@ -162,15 +149,6 @@ export default function Home({
           </div>
         </section>
       )}
-
-      <a className="wall-card" href="#/bugs">
-        <Trophy size={34} />
-        <span className="wall-card-text">
-          <span className="wall-card-title">{t.bugsWall}</span>
-          <span className="wall-card-sub">{t.bugsHomeSub}</span>
-        </span>
-        <Glyph name="arrow" size={16} />
-      </a>
 
       <footer className="home-footer">
         <p className="caption home-tagline">CHANCECLUB · PLAY MORE, SCROLL LESS</p>

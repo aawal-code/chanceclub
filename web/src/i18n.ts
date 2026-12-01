@@ -217,6 +217,7 @@ const en = {
   } as Record<string, string>,
   dieHint: 'Tap to roll. Drag to spin.', playAction: 'Play ', moreRoomT: 'Up to 20 in a room', moreRoomB: 'Phones are the controllers. Players who drop out are skipped, and the host role passes on by itself.',
   pickTitle: "Can't decide?", pickHint: 'Let chance pick the game.', pickBtn: 'Pick a game for us', pickAgain: 'Spin again',
+  themesTitle: 'Make it yours', themesHint: '16 themes. Tap one and the whole site changes.',
   moreGamesT: '18 games, one night', moreGamesB: 'Word games, drawing, trivia, bluffing and quick deciders. Run a tournament to chain several games into one score.',
   moreRankT: 'Scores that stay', moreRankB: 'Every finished game lands on the Ranks board. Play as a guest, or sign in to keep your history.',
   gameHow: {
@@ -523,6 +524,7 @@ const ar: Strings = {
   } as Record<string, string>,
   dieHint: 'دوس عشان ترمي. اسحب عشان تلف.', playAction: 'العب ', moreRoomT: 'لحد ٢٠ واحد في الأوضة', moreRoomB: 'الموبايلات هي الدراعات. اللي يفصل بيتخطوه، والمضيف بيتنقل لوحده.',
   pickTitle: 'مش عارفين تلعبوا إيه؟', pickHint: 'سيب الحظ يختار اللعبة.', pickBtn: 'اختار لنا لعبة', pickAgain: 'لف تاني',
+  themesTitle: 'خلّيها على مزاجك', themesHint: '16 شكل. دوس على أي واحد والموقع كله هيتغيّر.',
   moreGamesT: '١٨ لعبة في ليلة واحدة', moreGamesB: 'ألعاب كلمات ورسم ومعلومات وخداع وقرارات سريعة. اعمل بطولة تجمع كذا لعبة في نتيجة واحدة.',
   moreRankT: 'نتايجك بتفضل', moreRankB: 'كل لعبة بتخلص بتتسجل في لوحة الترتيب. العب كضيف، أو سجّل دخول عشان تحتفظ بتاريخك.',
   gameHow: {
@@ -822,6 +824,7 @@ const de: Strings = {
   } as Record<string, string>,
   dieHint: 'Tippen zum Würfeln. Ziehen zum Drehen.', playAction: 'Spielen ', moreRoomT: 'Bis zu 20 pro Raum', moreRoomB: 'Handys sind die Controller. Wer rausfliegt, wird übersprungen, die Host-Rolle wandert von selbst weiter.',
   pickTitle: 'Ihr könnt euch nicht entscheiden?', pickHint: 'Lass den Zufall das Spiel wählen.', pickBtn: 'Spiel auswählen', pickAgain: 'Nochmal drehen',
+  themesTitle: 'Mach es dir eigen', themesHint: '16 Designs. Tippe eines an und die ganze Seite ändert sich.',
   moreGamesT: '18 Spiele, ein Abend', moreGamesB: 'Wortspiele, Zeichnen, Quiz, Bluffen und schnelle Entscheider. Ein Turnier verbindet mehrere Spiele zu einem Ergebnis.',
   moreRankT: 'Punkte bleiben', moreRankB: 'Jedes beendete Spiel landet in der Rangliste. Spiele als Gast oder melde dich an, um deinen Verlauf zu behalten.',
   gameHow: {
