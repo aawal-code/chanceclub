@@ -144,9 +144,9 @@ export function ThemeCylinder({ t, theme, setTheme }: { t: Strings; theme: Theme
   return (
     <div className="cyl" ref={wrap} dir="ltr">
       <div className="cyl-stage"
-        onPointerDown={(e) => { drag.current = { x: e.clientX, a: angle, moved: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-        onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; setAngle(d.a + dx * 0.4); }}
-        onPointerUp={() => { const d = drag.current; drag.current = null; if (d) setAngle((a) => snap(a)); }}
+        onPointerDown={(e) => { drag.current = { x: e.clientX, a: angle, moved: false }; }}
+        onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4 && !d.moved) { d.moved = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* ignore */ } } if (d.moved) setAngle(d.a + dx * 0.4); }}
+        onPointerUp={() => { const d = drag.current; if (d?.moved) { window.setTimeout(() => { if (drag.current === d) drag.current = null; }, 0); setAngle((a) => snap(a)); } else drag.current = null; }}
         onWheel={(e) => { setAngle((a) => snap(a - Math.sign(e.deltaX || e.deltaY) * step)); }}>
         <div className="cyl-ring" style={{ transform: `translateZ(${-radius}px) rotateY(${angle}deg)` }}>
           {THEMES.map((option, i) => (
