@@ -14,7 +14,7 @@ export default function Bugs({ t }: { t: Strings }) {
         <h1 className="wall-title">{t.bugsWall}</h1>
         <p className="wall-perk">{t.bugsPerk}</p>
         <p className="caption wall-intro">{t.bugsIntro}</p>
-        <a className="wall-cta" href="https://www.instagram.com/chanceclub.game/" target="_blank" rel="noopener noreferrer">{t.bugsCta}</a>
+        <a className="wall-cta" href="https://www.instagram.com/1.chanceclub/" target="_blank" rel="noopener noreferrer">{t.bugsCta}</a>
       </section>
 
       <ol className="wall-steps">
@@ -24,9 +24,16 @@ export default function Bugs({ t }: { t: Strings }) {
       </ol>
 
       <ul className="wall-slots">
-        {bugHunters.map((name) => (
-          <li key={name} className="wall-slot filled"><Trophy size={18} /><span>{name}</span></li>
-        ))}
+        {bugHunters.map((h) => {
+          const name = typeof h === 'string' ? h : h.name;
+          const ig = typeof h === 'string' ? '' : (h.ig || '').replace(/^@/, '');
+          return (
+            <li key={name} className="wall-slot filled">
+              <Trophy size={18} />
+              {ig ? <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener noreferrer"><span>{name}</span></a> : <span>{name}</span>}
+            </li>
+          );
+        })}
         {Array.from({ length: empty }).map((_, i) => (
           <li key={'e' + i} className="wall-slot"><span>{t.bugsSlot}</span></li>
         ))}
