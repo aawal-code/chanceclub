@@ -1042,6 +1042,9 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .cyl-card .name { font-weight: 800; font-size: 14px; text-align: center; padding: 0 8px; }
 .cyl-ctl { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .cyl-label { text-align: center; max-width: 420px; min-height: 2.6em; }
+.cyl-swatch { width: 72%; height: 64px; border-radius: 10px; border: 1px solid rgba(128,128,128,.3); display: flex; align-items: flex-end; gap: 5px; padding: 8px; }
+.cyl-card[data-on='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.cyl-active { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
 .flip { position: relative; perspective: 800px; min-height: 150px; }
 .flip-inner { position: relative; width: 100%; height: 100%; min-height: inherit; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.2,1); display: grid; }
 .flip[data-flipped='true'] .flip-inner { transform: rotateY(180deg); }

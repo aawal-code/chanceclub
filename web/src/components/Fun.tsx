@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../i18n';
 import { Glyph } from './brand';
 import { GAMES } from '../games/meta';
+import { THEMES } from '../themes';
+import type { ThemeName } from '../App';
 
 /* ---------- hero die: real 3D cube, click rolls, drag spins ---------- */
 const PIPS: Record<number, [number, number][]> = {
@@ -109,6 +111,63 @@ export function GameCylinder({ t, onGame }: { t: Strings; onGame: (id: string) =
         <button className="icon-btn" aria-label="previous" onClick={() => { setFlipped(null); setAngle((a) => snap(a + step)); }}><span style={{ display: 'inline-flex', transform: 'scaleX(-1)' }}><Glyph name="arrow" size={16} /></span></button>
         <span className="caption cyl-label">{t.gameDesc[ids[front]]}</span>
         <button className="icon-btn" aria-label="next" onClick={() => { setFlipped(null); setAngle((a) => snap(a - step)); }}><Glyph name="arrow" size={16} /></button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- theme carousel: same ring as the games, tap a card to switch the site's theme ---------- */
+export function ThemeCylinder({ t, theme, setTheme }: { t: Strings; theme: ThemeName; setTheme: (theme: ThemeName) => void }) {
+  const n = THEMES.length;
+  const step = 360 / n;
+  const snap = (a: number) => Math.round(a / step) * step;
+  const [angle, setAngle] = useState(() => -Math.max(0, THEMES.findIndex((o) => o.id === theme)) * step);
+  const drag = useRef<{ x: number; a: number; moved: boolean } | null>(null);
+  const [width, setWidth] = useState(360);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = wrap.current; if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth)); ro.observe(el); setWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const cardW = width < 520 ? 150 : 180;
+  const radius = Math.round((cardW / 2) / Math.tan(Math.PI / n)) + 24;
+  const front = ((Math.round(-angle / step) % n) + n) % n;
+  const themeLabels: Record<ThemeName, string> = {
+    ink: t.themeInk, paper: t.themePaper, midnight: t.themeMidnight, sand: t.themeSand, neon: t.themeNeon, brutal: t.themeBrutal, terminal: t.themeTerminal, candy: t.themeCandy, forest: t.themeForest, newsprint: t.themeNewsprint, amber: t.themeAmber, ocean: t.themeOcean, sunset: t.themeSunset, arctic: t.themeArctic, blueprint: t.themeBlueprint, handheld: t.themeHandheld,
+  };
+  const goTo = (i: number) => {
+    let d = (((i - front) % n) + n) % n; if (d > n / 2) d -= n;
+    setAngle(snap(angle) - d * step);
+  };
+
+  return (
+    <div className="cyl" ref={wrap} dir="ltr">
+      <div className="cyl-stage"
+        onPointerDown={(e) => { drag.current = { x: e.clientX, a: angle, moved: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+        onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; setAngle(d.a + dx * 0.4); }}
+        onPointerUp={() => { const d = drag.current; drag.current = null; if (d) setAngle((a) => snap(a)); }}
+        onWheel={(e) => { setAngle((a) => snap(a - Math.sign(e.deltaX || e.deltaY) * step)); }}>
+        <div className="cyl-ring" style={{ transform: `translateZ(${-radius}px) rotateY(${angle}deg)` }}>
+          {THEMES.map((option, i) => (
+            <div key={option.id} className="cyl-card" data-front={i === front} data-on={theme === option.id}
+              style={{ width: cardW, transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}
+              role="button" aria-pressed={theme === option.id}
+              onClick={() => { if (drag.current?.moved) return; goTo(i); setTheme(option.id); }}>
+              <span className="cyl-swatch" style={{ background: option.bg }}>
+                <span className="swatch-chip" style={{ background: option.ink }} />
+                <span className="swatch-chip" style={{ background: option.surface }} />
+              </span>
+              <span className="name">{themeLabels[option.id]}</span>
+              {theme === option.id && <span className="cyl-active" aria-hidden="true"><Glyph name="check" size={12} /></span>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="cyl-ctl">
+        <button className="icon-btn" aria-label="previous" onClick={() => setAngle((a) => snap(a + step))}><span style={{ display: 'inline-flex', transform: 'scaleX(-1)' }}><Glyph name="arrow" size={16} /></span></button>
+        <span className="caption cyl-label"><Glyph name="check" size={12} /> {themeLabels[theme]}</span>
+        <button className="icon-btn" aria-label="next" onClick={() => setAngle((a) => snap(a - step))}><Glyph name="arrow" size={16} /></button>
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import { Trophy } from '../components/Trophy';
+import React, { useState } from 'react';
 import type { Party } from '../api';
 import type { Strings } from '../i18n';
 import { lcw } from '../i18n';
 import { DieLogo, Glyph } from '../components/brand';
 import { Btn, Card, Field } from '../components/ui';
-import { Die3D, GameCylinder, GamePicker } from '../components/Fun';
-import { THEMES } from '../themes';
+import { Die3D, GameCylinder, GamePicker, ThemeCylinder } from '../components/Fun';
 import type { ThemeName } from '../App';
 
 export default function Home({
@@ -27,10 +27,6 @@ export default function Home({
   setTheme: (t: ThemeName) => void;
 }) {
   const [joinCode, setJoinCode] = useState('');
-  const themeLabels: Record<ThemeName, string> = useMemo(
-    () => ({ ink: t.themeInk, paper: t.themePaper, midnight: t.themeMidnight, sand: t.themeSand, neon: t.themeNeon, brutal: t.themeBrutal, terminal: t.themeTerminal, candy: t.themeCandy, forest: t.themeForest, newsprint: t.themeNewsprint, amber: t.themeAmber, ocean: t.themeOcean, sunset: t.themeSunset, arctic: t.themeArctic, blueprint: t.themeBlueprint, handheld: t.themeHandheld }),
-    [t],
-  );
   const [tipOpen, setTipOpen] = useState(() => { try { return !localStorage.getItem('cc.tip1'); } catch { return false; } });
 
   return (
@@ -119,17 +115,7 @@ export default function Home({
             <p className="section-sub">{t.themesHint}</p>
           </div>
         </div>
-        <div className="theme-grid">
-          {THEMES.map((option) => (
-            <button key={option.id} className="theme-swatch" data-on={theme === option.id} onClick={() => setTheme(option.id)} aria-pressed={theme === option.id}>
-              <span className="swatch-preview" style={{ background: option.bg }}>
-                <span className="swatch-chip" style={{ background: option.ink }} />
-                <span className="swatch-chip" style={{ background: option.surface }} />
-              </span>
-              <span className="swatch-name">{themeLabels[option.id]}</span>
-            </button>
-          ))}
-        </div>
+        <ThemeCylinder t={t} theme={theme} setTheme={setTheme} />
       </section>
 
       {parties.length > 0 && (
@@ -149,6 +135,15 @@ export default function Home({
           </div>
         </section>
       )}
+
+      <a className="wall-card" href="#/bugs">
+        <Trophy size={34} />
+        <span className="wall-card-text">
+          <span className="wall-card-title">{t.bugsWall}</span>
+          <span className="wall-card-sub">{t.bugsHomeSub}</span>
+        </span>
+        <Glyph name="arrow" size={16} />
+      </a>
 
       <footer className="home-footer">
         <p className="caption home-tagline">CHANCECLUB · PLAY MORE, SCROLL LESS</p>
