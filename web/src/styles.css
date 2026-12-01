@@ -1141,3 +1141,4 @@ input, textarea, select { font-size: 16px !important; }
 .cyl-card .theme-name { font-size: 17px; text-align: center; }
 .cyl-card .theme-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 6px; }
 .cyl-card[data-on='true'] .cyl-active { color: #fff; }
+.cyl-card .theme-name { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
