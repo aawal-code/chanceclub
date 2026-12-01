@@ -899,6 +899,15 @@ class LobbyController extends Controller
      */
     public function settleSubmissions(object $round, $members, int $partyId): bool
     {
+        // Two polls can settle the same round at once. Lock it so points are counted exactly once.
+        return DB::transaction(function () use ($round, $members, $partyId) {
+            $fresh = DB::table('party_rounds')->where('id', $round->id)->lockForUpdate()->first();
+            return $fresh ? $this->settleLocked($fresh, $members, $partyId) : false;
+        });
+    }
+
+    private function settleLocked(object $round, $members, int $partyId): bool
+    {
         if ($round->status !== 'active' || !in_array($round->game, ['trivia', 'wyr', 'likely', 'neverhave'], true)) return false;
         $subs = DB::table('party_submissions')->where('round_id', $round->id)->get();
         $timedOut = $this->voteEndsAt($round) !== null && \App\Support\PartyGames::ms() >= $this->voteEndsAt($round);

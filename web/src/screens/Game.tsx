@@ -14,7 +14,7 @@ import type { Act } from '../games/kit';
 import { Clock, useServerOffset } from '../games/kit';
 import { Keyboard, WordleBoard, keyStatesFrom } from '../games/Wordle';
 import { Avatar, FounderMark } from '../components/Avatar';
-import { NextBar, PlayersStrip, RequestsBar } from '../components/PartyFlow';
+import { HowToCard, NextBar, PlayersStrip, RequestsBar } from '../components/PartyFlow';
 
 const AWARD_GAMES = ['categories', 'whoami', 'charades'];
 const ROLL_GAMES = ['dice', 'coin', 'wheel', 'number', 'yesno'];
@@ -33,8 +33,17 @@ export default function GameScreen(props: {
   onHost: (playerId: string) => void;
 }) {
   const { t, party } = props;
+  const gameId = party.round?.game || party.game || '';
+  const seenKey = `cc.howto.${gameId}`;
+  const [howOpen, setHowOpen] = useState(false);
+  useEffect(() => {
+    if (!gameId || !t.gameDesc[gameId]) return;
+    try { if (!sessionStorage.getItem(seenKey) && (party.round?.number ?? 1) <= 1) { setHowOpen(true); } } catch { /* ignore */ }
+  }, [gameId]);
+  const closeHow = () => { try { sessionStorage.setItem(seenKey, '1'); } catch { /* ignore */ } setHowOpen(false); };
   return (
     <>
+      {howOpen && <HowToCard t={t} game={gameId} onDone={closeHow} />}
       <RequestsBar t={t} party={party} onDecide={props.onDecide} />
       <NextBar t={t} party={party} onSkip={props.onAdvance} />
       <GameInner t={t} locale={props.locale} party={party} onAct={props.onAct} onAdvance={props.onAdvance} onFinish={props.onFinish} onLeave={props.onLeave} onBack={props.onBack} />

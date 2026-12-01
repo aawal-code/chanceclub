@@ -11,7 +11,7 @@ import { Glyph } from '../components/brand';
 import { SetupForm, buildTeams, defaultSetup } from '../games/Bracket';
 import type { SetupState } from '../games/Bracket';
 import { Btn, Card, CopyButton, Field, Seg, useToast } from '../components/ui';
-import { GameWords, OWN_GAMES_LIST, RequestsBar, WaitingRoom } from '../components/PartyFlow';
+import { FirstGuide, GameWords, OWN_GAMES_LIST, RequestsBar, WaitingRoom } from '../components/PartyFlow';
 
 
 /** "Friday night", "Sunday night": the party is named after the day it is played. */
@@ -254,7 +254,7 @@ export default function PartyScreen({
                 </div>
               )}
               {OWN_GAMES_LIST.includes(picked) && <GameWords key={picked} t={t} party={activeParty} game={picked} />}
-              <Btn size="lg" disabled={!canStart || busy} onClick={doStart}>{startLabel}</Btn>
+              <div className="sticky-start"><Btn size="lg" disabled={!canStart || busy} onClick={doStart}>{startLabel}</Btn></div>
             </Card>
           )}
 
@@ -310,6 +310,7 @@ export default function PartyScreen({
   }
 
   /* ---------- create / join ---------- */
+  const needName = !identity && (guestName.trim().length < 2 || /^(Player|Spieler|لاعب)-\d+$/.test(guestName.trim()));
   const isLink = !!initialCode && initialCode.length >= 4;
   return (
     <div className="fade-up stack gap-16" style={{ maxWidth: 560 }}>
@@ -322,10 +323,11 @@ export default function PartyScreen({
           <Field label={t.code} value={joinCode} onChange={(value) => setJoinCode(value.toUpperCase())} placeholder={t.codePh} maxLength={12} />
           {!identity && <Field label={t.yourNameLabel} value={guestName} onChange={setGuestName} placeholder={t.guestNamePh} maxLength={60} />}
           {face.show && <AvatarRow t={t} preset={face.preset} onPick={face.pick} />}
-          <Btn size="lg" disabled={busy || joinCode.trim().length < 4} onClick={() => onJoin(joinCode)}>{t.joinAction}</Btn>
+          <Btn size="lg" disabled={busy || joinCode.trim().length < 4 || needName} onClick={() => onJoin(joinCode)}>{needName ? t.nameFirst : t.joinAction}</Btn>
         </Card>
       ) : (
         <Card pad="lg" className="stack gap-14">
+          <FirstGuide t={t} />
           <div className="stack gap-6">
             <p className="eyebrow">{t.party}</p>
             <h1 className="h1">{t.startParty}</h1>
@@ -333,7 +335,7 @@ export default function PartyScreen({
           {!identity && <Field label={t.yourNameLabel} value={guestName} onChange={setGuestName} placeholder={t.guestNamePh} maxLength={60} />}
           <Field label={t.partyNameOpt} value={partyName} onChange={setPartyName} placeholder={dayPartyName(t, locale)} maxLength={80} />
           {face.show && <AvatarRow t={t} preset={face.preset} onPick={face.pick} />}
-          <Btn size="lg" disabled={busy} onClick={() => onCreate(partyName.trim() || dayPartyName(t, locale))}>{t.createLobby}</Btn>
+          <Btn size="lg" disabled={busy || needName} onClick={() => onCreate(partyName.trim() || dayPartyName(t, locale))}>{needName ? t.nameFirst : t.createLobby}</Btn>
         </Card>
       )}
 
@@ -341,7 +343,7 @@ export default function PartyScreen({
         <Card pad="lg" className="stack gap-12">
           <h2 className="h3">{t.joinParty}</h2>
           <Field label={t.code} value={joinCode} onChange={(value) => setJoinCode(value.toUpperCase())} placeholder={t.codePh} maxLength={12} />
-          <Btn variant="ghost" disabled={busy || joinCode.trim().length < 4} onClick={() => onJoin(joinCode)}>{t.joinAction}</Btn>
+          <Btn variant="ghost" disabled={busy || joinCode.trim().length < 4} onClick={() => { if (needName) { window.location.hash = `#/party/${joinCode.trim().toUpperCase()}`; } else onJoin(joinCode); }}>{t.joinAction}</Btn>
         </Card>
       )}
 

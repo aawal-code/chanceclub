@@ -172,3 +172,32 @@ export function PlayersStrip({ t, party, onHost }: { t: Strings; party: Party; o
     </details>
   );
 }
+
+/** A short how-to card the first time a game starts in this browser tab. */
+export function HowToCard({ t, game, onDone }: { t: Strings; game: string; onDone: () => void }) {
+  useEffect(() => { const id = window.setTimeout(onDone, 9000); return () => window.clearTimeout(id); }, [onDone]);
+  return (
+    <div className="kick-scrim" onClick={onDone}>
+      <div className="kick-card stack gap-12" role="dialog" onClick={(e) => e.stopPropagation()}>
+        <p className="eyebrow">{t.howToPlay}</p>
+        <h3 className="h2">{t.gameNames[game] || game}</h3>
+        <p className="body">{t.gameDesc[game]}</p>
+        <Btn onClick={onDone}>{t.gotIt}</Btn>
+      </div>
+    </div>
+  );
+}
+
+/** Three steps, shown once, easy to skip. */
+export function FirstGuide({ t }: { t: Strings }) {
+  const [open, setOpen] = useState(() => { try { return !localStorage.getItem('cc.guide'); } catch { return false; } });
+  if (!open) return null;
+  const close = () => { try { localStorage.setItem('cc.guide', '1'); } catch { /* ignore */ } setOpen(false); };
+  return (
+    <div className="card stack gap-10" style={{ padding: 18 }}>
+      <h3 className="h3">{t.guideTitle}</h3>
+      <div className="tip-steps"><span><b>1</b>{t.guide1}</span><span><b>2</b>{t.guide2}</span><span><b>3</b>{t.guide3}</span></div>
+      <div><Btn size="sm" variant="ghost" onClick={close}>{t.gotIt}</Btn></div>
+    </div>
+  );
+}

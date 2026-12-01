@@ -47,7 +47,7 @@ export default function Home({
             <div style={{ flex: 1 }}>
               <Field label={t.joinParty} value={joinCode} onChange={(value) => setJoinCode(value.toUpperCase())} placeholder={t.codePh} maxLength={12} />
             </div>
-            <Btn variant="soft" disabled={busy || joinCode.trim().length < 4} onClick={() => onJoin(joinCode)}>{t.joinAction}</Btn>
+            <Btn variant="soft" disabled={busy || joinCode.trim().length < 4} onClick={() => { if (!identity && guestName.trim().length < 2) window.location.hash = `#/party/${joinCode.trim().toUpperCase()}`; else onJoin(joinCode); }}>{t.joinAction}</Btn>
           </div>
           {!identity && (
             <div style={{ marginTop: 10 }}>

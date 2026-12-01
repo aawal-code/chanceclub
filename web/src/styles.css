@@ -221,8 +221,11 @@ html[data-theme='light'] .hero-art::after { background: radial-gradient(50% 50% 
   border: 1px solid transparent; transition: background .16s var(--ease);
 }
 .member:hover { background: var(--surface-2); }
-.member .name { font-weight: 700; font-size: 14.5px; }
-.member .meta { font-size: 12px; color: var(--muted); }
+.member { flex-wrap: wrap; }
+.member .grow { min-width: 0; flex: 1 1 140px; }
+.member .name { font-weight: 700; font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
+.member .name .caption { margin-left: 0 !important; }
+.member .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .member .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
 .member .dot[data-on='true'] { background: var(--hit); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hit) 18%, transparent); }
 .avatar-chip {
@@ -1124,3 +1127,8 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .more-options { border: 1px solid var(--line, rgba(128,128,128,.25)); border-radius: 16px; padding: 14px 18px; }
 .more-options > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--muted); }
 .own-words { border-top: 1px solid var(--line, rgba(128,128,128,.25)); padding-top: 14px; }
+
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+input, textarea, select { font-size: 16px !important; }
+.sticky-start { position: sticky; bottom: 12px; z-index: 5; padding: 8px 0; background: linear-gradient(transparent, var(--surface, #111) 40%); }
+.sticky-start .btn { width: 100%; }
