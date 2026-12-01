@@ -23,6 +23,23 @@ class ChanceClubApiTest extends TestCase
         return [$response->json('token'), $response->json('user')];
     }
 
+    public function test_host_can_rename_party_and_others_cannot(): void
+    {
+        [$hostToken] = $this->account();
+        $created = $this->withToken($hostToken)->postJson('/api/v1/parties', ['name' => 'Game night'])->assertCreated();
+        $code = $created->json('data.code');
+
+        $guest = $this->postJson('/api/v1/guest', ['name' => 'Mina'])->assertCreated();
+        $guestToken = $guest->json('token');
+        $this->withToken($guestToken)->postJson("/api/v1/parties/{$code}/join")->assertOk();
+
+        $this->withToken($guestToken)->patchJson("/api/v1/parties/{$code}", ['name' => 'Sneaky rename'])->assertForbidden();
+        $this->withToken($hostToken)->patchJson("/api/v1/parties/{$code}", ['name' => '  Friday frenzy  '])
+            ->assertOk()->assertJsonPath('data.name', 'Friday frenzy');
+        $this->withToken($hostToken)->patchJson("/api/v1/parties/{$code}", ['name' => '   '])->assertUnprocessable();
+        $this->assertSame('Friday frenzy', DB::table('parties')->where('invite_code', $code)->value('name'));
+    }
+
     public function test_registration_login_and_profile_preferences(): void
     {
         [$token] = $this->account();

@@ -72,7 +72,7 @@ const GAMES = ['wordle', 'draw', 'bracket', 'trivia', 'charades', 'whoami', 'imp
 
 export default function PartyScreen({
   t, locale, identity, guestName, setGuestName, parties, activeParty, busy, initialCode,
-  onCreate, onJoin, onOpen, onReady, onStart, onLeave, onOpenGame, onSignIn, onTournament, onLeaveGroup,
+  onCreate, onJoin, onOpen, onReady, onStart, onLeave, onOpenGame, onSignIn, onTournament, onRename, onLeaveGroup,
   pending, onClaim, onCancelPending, onDecide, onHost, onKick,
 }: {
   pending: { code: string; status: 'pending' | 'denied' } | null;
@@ -99,10 +99,14 @@ export default function PartyScreen({
   onOpenGame: () => void;
   onSignIn: () => void;
   onTournament: (party: Party, started?: boolean) => void;
+  onRename: (party: Party) => void;
   onLeaveGroup: (code: string) => void;
 }) {
   const toast = useToast();
   const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [renameValue, setRenameValue] = useState('');
+  const [renameBusy, setRenameBusy] = useState(false);
   const [partyName, setPartyName] = useState('');
   const [hostName, setHostName] = useState<string | null>(null);
   const face = useFirstAvatar(!identity || identity.kind === 'guest');
@@ -155,6 +159,17 @@ export default function PartyScreen({
     const tourLabel = !canStart ? startLabel : tourPicked.length < 2 ? t.tourNeedTwo : t.tourStart;
     const togglePick = (game: string) => setTourPicked((list) => (list.includes(game) ? list.filter((x) => x !== game) : [...list, game]));
     const inTour = mode === 'tour';
+    const saveRename = async () => {
+      const name = renameValue.trim();
+      if (!name || renameBusy) return;
+      setRenameBusy(true);
+      try {
+        const r = await api.renameParty(activeParty.code, name);
+        onRename(r.data);
+        setRenaming(false);
+        toast(t.saved);
+      } catch (e: any) { toast(friendlyError(e, t)); } finally { setRenameBusy(false); }
+    };
 
     return (
       <div className="lobby fade-up">
@@ -162,9 +177,20 @@ export default function PartyScreen({
           <RequestsBar t={t} party={activeParty} onDecide={onDecide} />
           <Card pad="lg" className="stack gap-16">
             <div className="row between center wrap gap-10">
-              <div className="stack gap-4">
+              <div className="stack gap-4" style={{ flex: 1, minWidth: 0 }}>
                 <p className="eyebrow">{t.lobby}</p>
-                <h1 className="h1">{activeParty.name}</h1>
+                {renaming ? (
+                  <div className="row gap-8 wrap" style={{ alignItems: 'flex-end' }}>
+                    <div style={{ flex: 1, minWidth: 180 }}><Field label={t.partyName} value={renameValue} onChange={setRenameValue} placeholder={t.partyNamePh} maxLength={80} /></div>
+                    <Btn size="sm" disabled={renameBusy || renameValue.trim().length === 0} onClick={saveRename}>{t.save}</Btn>
+                    <Btn size="sm" variant="ghost" disabled={renameBusy} onClick={() => setRenaming(false)}>{t.pendCancel}</Btn>
+                  </div>
+                ) : (
+                  <div className="row gap-8 center">
+                    <h1 className="h1">{activeParty.name}</h1>
+                    {activeParty.is_host && <button className="icon-btn" aria-label={t.renameParty} title={t.renameParty} onClick={() => { setRenameValue(activeParty.name); setRenaming(true); }}><Glyph name="pen" size={15} /></button>}
+                  </div>
+                )}
               </div>
               <span className="seg" style={{ padding: '6px 14px' }}>
                 <b style={{ fontSize: 12, letterSpacing: '.08em' }}>{activeParty.members.length} {activeParty.members.length === 1 ? t.playerOne : lcw(t.members)}</b>

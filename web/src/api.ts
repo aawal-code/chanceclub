@@ -318,6 +318,7 @@ export const api = {
   logout: () => request<{ message: string }>('/logout', 'POST'),
   parties: () => request<{ data: Party[] }>('/parties'),
   createParty: (name: string, avatarPreset?: string | null) => request<{ data: Party }>('/parties', 'POST', { name, avatar_preset: avatarPreset || undefined }),
+  renameParty: (code: string, name: string) => request<{ data: Party }>(`/parties/${encodeURIComponent(code)}`, 'PATCH', { name }),
   party: (code: string) => request<{ data: Party }>(`/parties/${encodeURIComponent(code)}`),
   joinParty: (code: string, avatarPreset?: string | null) => request<JoinResult>(`/parties/${encodeURIComponent(code)}/join`, 'POST', { avatar_preset: avatarPreset || undefined }),
   ready: (code: string, ready: boolean) => request<{ data: Party }>(`/parties/${encodeURIComponent(code)}/ready`, 'POST', { ready }),

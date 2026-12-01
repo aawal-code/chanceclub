@@ -551,6 +551,7 @@ export default function App() {
             onHost={handHost}
             onKick={kickPlayer}
             onTournament={(p, started) => { setActiveParty(p); if (started) go({ name: 'game' }); }}
+            onRename={(p) => setActiveParty(p)}
           />
         );
       case 'game':

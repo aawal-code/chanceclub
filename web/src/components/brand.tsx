@@ -211,6 +211,7 @@ export function Glyph({ name, size = 22 }: GlyphProps) {
       return (
         <svg {...common}><circle cx="12" cy="8.5" r="3.6" /><path d="M4.5 20c.7-3.8 3.7-5.8 7.5-5.8s6.8 2 7.5 5.8" /></svg>
       );
+    case 'pen': return <svg {...common}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>;
     case 'copy':
       return (
         <svg {...common}><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 5.5h-9a2 2 0 0 0-2 2v9" /></svg>

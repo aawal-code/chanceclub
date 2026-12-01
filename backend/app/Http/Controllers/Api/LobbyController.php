@@ -111,6 +111,21 @@ class LobbyController extends Controller
         return response()->json(['data' => $this->partyView($party, $identity)], 201);
     }
 
+    public function rename(Request $request, string $code): JsonResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'min:1', 'max:80']]);
+        $name = trim($data['name']);
+        if ($name === '') throw ValidationException::withMessages(['name' => ['The name field is required.']]);
+        $identity = $this->identity($request);
+        $party = $this->party($code);
+        $player = $this->player($party->id, $identity);
+        if (!$player) return response()->json(['message' => 'Party not found.'], 404);
+        if ((int) $party->host_player_id !== (int) $player->id) throw new HttpException(403, 'Only the host can rename the party.');
+        DB::table('parties')->where('id', $party->id)->update(['name' => $name, 'updated_at' => now()]);
+        $party = DB::table('parties')->find($party->id);
+        return response()->json(['data' => $this->partyView($party, $identity)]);
+    }
+
     public function show(Request $request, string $code): JsonResponse
     {
         $identity = $this->identity($request);
