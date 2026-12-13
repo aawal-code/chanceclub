@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 
 /* ---------------- buttons ---------------- */
 type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'solid' | 'ghost' | 'soft';
+  variant?: 'solid' | 'ghost' | 'soft' | 'text';
   size?: 'sm' | 'md' | 'lg';
   block?: boolean;
 };

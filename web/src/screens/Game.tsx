@@ -124,7 +124,7 @@ function GameInner({
           <Card pad="lg" className="prompt-card">
             <div className="row between center wrap gap-10">
               <span className="row gap-8 center">
-                <span className="glyph" style={{ width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'var(--surface-3)', border: '1px solid var(--line)' }}>
+                <span className="glyph" style={{ display: 'grid', placeItems: 'center' }}>
                   <Glyph name={game} size={18} />
                 </span>
                 <span className="caption">{t.gameNames[game] || game}</span>
@@ -458,7 +458,7 @@ function ResultView({ t, round, game, members }: { t: Strings; round: Round; gam
     const winner = members.find((member) => member.id === result.winner_player_id);
     return (
       <div className="result-banner">
-        <span className="glyph" style={{ width: 38, height: 38, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--surface-3)' }}>
+        <span className="glyph" style={{ display: 'grid', placeItems: 'center' }}>
           <Glyph name="wordle" size={20} />
         </span>
         <div className="stack">

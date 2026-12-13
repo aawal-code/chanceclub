@@ -38,7 +38,6 @@ export default function GameDetail({
           <div className="row gap-14 center">
             <span className="detail-mark"><Glyph name={gameId} size={34} /></span>
             <div className="stack gap-4">
-              <p className="eyebrow">{t.gameCats[gameId]}</p>
               <h1 className="h1">{t.gameNames[gameId]}</h1>
             </div>
           </div>
@@ -50,8 +49,8 @@ export default function GameDetail({
             {isTool && <span className="mode-chip" data-plain="true">{t.gDeciders}</span>}
           </div>
           <div className="row gap-10 wrap">
-            {canSolo && <Btn size="lg" onClick={onSolo}>{t.playSolo}</Btn>}
-            <Btn size="lg" variant={canSolo ? 'ghost' : 'solid'} onClick={onParty}>{t.startParty}</Btn>
+            {canSolo && <Btn size="lg" variant="text" onClick={onSolo}>{t.playSolo}</Btn>}
+            <Btn size="lg" onClick={onParty}>{t.startParty}</Btn>
           </div>
 
           {rows.length > 0 && (
