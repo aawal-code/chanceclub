@@ -17,7 +17,6 @@ export default function Settings({ t, locale, setLocale, dialect, setDialect, th
   return (
     <div className="stage fade-up stack gap-16">
       <div className="stack gap-6">
-        <p className="eyebrow">{t.settings}</p>
         <h1 className="h1">{t.settings}</h1>
         <p className="caption">{t.settingsHint}</p>
       </div>
