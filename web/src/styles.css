@@ -1139,8 +1139,14 @@ html[data-theme='handheld'] ::selection { background: #0f380f; color: #9bbc0f; }
 .more-options > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--muted); }
 .own-words { border-top: 1px solid var(--line, rgba(128,128,128,.25)); padding-top: 14px; }
 
+/* ---------- mobile: no accidental zoom, no sideways scroll ---------- */
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+/* 16px inputs: below that iOS Safari zooms the page in on focus */
 input, textarea, select { font-size: 16px !important; }
+/* double-tap zoom off on everything a thumb can land on */
+button, a, [role='button'], label, input, textarea, select, summary, .game-card, .theme-swatch, .nav-link, .btn, .icon-btn {
+  touch-action: manipulation;
+}
 .sticky-start { position: sticky; bottom: 12px; z-index: 5; padding: 8px 0; background: linear-gradient(transparent, var(--surface, #111) 40%); }
 .sticky-start .btn { width: 100%; }
 
