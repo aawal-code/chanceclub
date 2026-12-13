@@ -201,7 +201,7 @@ export function GamePicker({ t, onGame }: { t: Strings; onGame: (id: string) => 
       <div className="picker-slot" data-spinning={spinning} aria-live="polite">
         {shown ? (<><span className="glyph"><Glyph name={shown} /></span><span className="name">{t.gameNames[shown]}</span></>) : <span className="caption">{t.pickHint}</span>}
       </div>
-      <div className="row gap-8 center wrap">
+      <div className="row gap-8 wrap">
         <button className="btn" data-size="lg" disabled={spinning} onClick={spin}>{shown ? t.pickAgain : t.pickBtn}</button>
         {shown && !spinning && <button className="btn" data-variant="ghost" data-size="lg" onClick={() => onGame(shown)}>{t.playAction}<Glyph name="arrow" size={14} /></button>}
       </div>

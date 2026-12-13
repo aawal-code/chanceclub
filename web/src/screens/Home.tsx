@@ -33,7 +33,6 @@ export default function Home({
     <div className="landing">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">ChanceClub</p>
           <h1 className="display">{t.heroTitle}</h1>
           <p className="lead">{t.heroLead}</p>
           {tipOpen && (
@@ -43,23 +42,18 @@ export default function Home({
           )}
           <div className="hero-actions">
             <Btn size="lg" disabled={busy} onClick={() => onStart(t.partyNamePh)}>{t.playFriends}</Btn>
-            <Btn size="lg" variant="ghost" onClick={onSolo}>{t.playSolo}</Btn>
+            <Btn size="lg" variant="text" onClick={onSolo}>{t.playSolo}</Btn>
           </div>
-          <div className="row gap-8" style={{ marginTop: 14, alignItems: 'flex-end' }}>
-            <div style={{ flex: 1 }}>
-              <Field label={t.joinParty} value={joinCode} onChange={(value) => setJoinCode(value.toUpperCase())} placeholder={t.codePh} maxLength={12} />
+          <div className="hero-fields">
+            <div className="row gap-8" style={{ alignItems: 'flex-end' }}>
+              <div style={{ flex: 1 }}>
+                <Field label={t.joinParty} value={joinCode} onChange={(value) => setJoinCode(value.toUpperCase())} placeholder={t.codePh} maxLength={12} />
+              </div>
+              <Btn variant="soft" disabled={busy || joinCode.trim().length < 4} onClick={() => { if (!identity && guestName.trim().length < 2) window.location.hash = `#/party/${joinCode.trim().toUpperCase()}`; else onJoin(joinCode); }}>{t.joinAction}</Btn>
             </div>
-            <Btn variant="soft" disabled={busy || joinCode.trim().length < 4} onClick={() => { if (!identity && guestName.trim().length < 2) window.location.hash = `#/party/${joinCode.trim().toUpperCase()}`; else onJoin(joinCode); }}>{t.joinAction}</Btn>
-          </div>
-          {!identity && (
-            <div style={{ marginTop: 10 }}>
+            {!identity && (
               <Field label={t.nameOptional} value={guestName} onChange={setGuestName} placeholder={t.guestNamePh} maxLength={60} />
-            </div>
-          )}
-          <div className="hero-meta">
-            <span><Glyph name="check" size={14} /> {t.hostedFree}</span>
-            <span><Glyph name="check" size={14} /> {t.noAccount}</span>
-            <span><Glyph name="check" size={14} /> {t.instant}</span>
+            )}
           </div>
         </div>
         <div className="hero-art">
@@ -146,7 +140,6 @@ export default function Home({
       </a>
 
       <footer className="home-footer">
-        <p className="caption home-tagline">CHANCECLUB · PLAY MORE, SCROLL LESS</p>
         <a className="footer-link" href="#/bugs">{t.bugsLink}</a>
         <a className="credit" href="https://aawal-code.github.io/" target="_blank" rel="noopener noreferrer">
           <span className="credit-dot" aria-hidden="true" />

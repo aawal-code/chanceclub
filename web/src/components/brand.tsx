@@ -1,16 +1,14 @@
 import React from 'react';
 
 /** Isometric die mark — monochrome, three shaded faces. */
-export function DieLogo({ size = 40, animated = false }: { size?: number; animated?: boolean }) {
+export function DieLogo({ size = 40 }: { size?: number; animated?: boolean }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 100 100"
       aria-hidden="true"
-      style={animated ? { animation: 'float 6s ease-in-out infinite' } : undefined}
     >
-      <style>{`@keyframes float { 0%,100% { transform: translateY(0) rotate(0deg);} 50% { transform: translateY(-6px) rotate(-2deg);} }`}</style>
       <g>
         {/* top face */}
         <polygon points="50,3 95,26 50,49 5,26" fill="var(--ink)" opacity="0.95" />
