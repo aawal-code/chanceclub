@@ -706,11 +706,12 @@ html[data-theme='candy'] {
   --grid: transparent;
 }
 html[data-theme='candy'] body::before { background-image: var(--glow); }
-html[data-theme='candy'] .btn:not([data-variant]) { --btn-bg: linear-gradient(135deg, #ff4f9f, #ff8a5c); box-shadow: 0 6px 0 #d62f7e; transition: transform .12s, box-shadow .12s; }
+html[data-theme='candy'] .btn:not([data-variant]) { --btn-bg: linear-gradient(135deg, #ff4f9f 0%, #ff6f88 46%, #ff8a5c 100%); box-shadow: 0 4px 0 #d62f7e; transition: transform .12s, box-shadow .12s; }
 html[data-theme='candy'] .btn:not([data-variant]):active { transform: translateY(5px); box-shadow: 0 1px 0 #d62f7e; }
 html[data-theme='candy'] .h1, html[data-theme='candy'] .h2, html[data-theme='candy'] .display, html[data-theme='candy'] .brand-name { font-weight: 600; letter-spacing: -.01em; }
 html[data-theme='candy'] .game-card:hover { outline: 1px solid color-mix(in srgb, var(--ink) 34%, var(--line)); outline-offset: 4px; }
-html[data-theme='candy'] .nav-link[data-active='true'], html[data-theme='candy'] .seg button[data-on='true'] { background: linear-gradient(135deg, #ff4f9f, #ff8a5c); }
+html[data-theme='candy'] .nav-link[data-active='true'] { background: none; box-shadow: inset 0 -2px 0 var(--ink); }
+html[data-theme='candy'] .seg button[data-on='true'] { background: var(--accent); color: var(--accent-ink); }
 html[data-theme='candy'] .topbar { background: rgba(255,255,255,.55); }
 
 html[data-theme='forest'] {
@@ -983,7 +984,7 @@ html[data-theme='sunset'] {
   --glow: none; --grid: rgba(255,122,69,.05);
 }
 html[data-theme='sunset'] body::before { background-image: var(--glow); }
-html[data-theme='sunset'] .btn:not([data-variant]) { --btn-bg: linear-gradient(135deg, #ff7a45, #ff4f8b); --btn-fg: #240a05; }
+html[data-theme='sunset'] .btn:not([data-variant]) { --btn-bg: linear-gradient(135deg, #ff7a45 0%, #ff6286 48%, #ff4f8b 100%); --btn-fg: #240a05; }
 html[data-theme='sunset'] .tile[data-state='hit'], html[data-theme='sunset'] .tile[data-state='near'] { color: #1a0b14; }
 html[data-theme='sunset'] .h1, html[data-theme='sunset'] .h2, html[data-theme='sunset'] .display, html[data-theme='sunset'] .brand-name { font-weight: 600; letter-spacing: -.01em; }
 
